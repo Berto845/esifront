@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
+import { EspectaculoComponent } from './espectaculo-component/espectaculo-component';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, EspectaculoComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
