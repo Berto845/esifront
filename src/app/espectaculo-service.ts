@@ -12,8 +12,8 @@ export class EspectaculoService {
     return this.http.get("http://localhost:8080/busqueda/getEscenarios");
   }
 
-    getEspectaculos(escenario: any) {
-    return this.http.get("http://localhost:8080/busqueda/getEspectaculos/${escenario.id}");
+  getEspectaculos(escenario: any) {
+    return this.http.get(`http://localhost:8080/busqueda/getEspectaculos/${escenario.id}`);
   }
 
 }
