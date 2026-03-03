@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { EspectaculoComponent } from './espectaculo-component/espectaculo-component';
+import { EspectaculoComponent } from './components/espectaculo/espectaculo-component';
 import { RouterOutlet } from '@angular/router';
 
 @Component({

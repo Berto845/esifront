@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { EspectaculoService } from '../espectaculo-service';
+import { EspectaculoService } from '../../services/espectaculo-service';
 import { CommonModule } from '@angular/common';
 
 @Component({
