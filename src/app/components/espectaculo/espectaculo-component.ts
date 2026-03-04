@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
 import { EspectaculoService } from '../../services/espectaculo-service';
 import { CommonModule } from '@angular/common';
 
@@ -9,35 +9,39 @@ import { CommonModule } from '@angular/common';
   styleUrl: './espectaculo-component.css',
 })
 export class EspectaculoComponent {
+  escenarios: any[] = []; 
 
-  escenarios: any = [];
-
-  constructor(private espectaculoService: EspectaculoService, private cdr: ChangeDetectorRef) { }
+  constructor(
+    private espectaculoService: EspectaculoService, 
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
+  ) { }
 
   getEscenarios() {
-    this.espectaculoService.getEscenarios().subscribe(
-      (response) => {
-        this.escenarios = response;
-        this.cdr.detectChanges(); // Forzar la detección de cambios después de actualizar los escenarios
+    this.espectaculoService.getEscenarios().subscribe({
+      next: (response: any) => {
+        this.ngZone.run(() => {
+          this.escenarios = [...response]; 
+          this.cdr.detectChanges(); 
+        });
       },
-      (error) => {
-        console.log("ERROR", error);
+      error: (error) => {
+        console.log("ERROR obteniendo escenarios", error);
       }
-    );
+    });
   }
 
-  getEspectaculos(escenario: any){
-    this.espectaculoService.getEspectaculos(escenario).subscribe(
-      (response: any)=> {
-        escenario.espectaculos = response
-        this.cdr.detectChanges(); // Forzar la detección de cambios después de actualizar los espectáculos
+  getEspectaculos(escenario: any) {
+    this.espectaculoService.getEspectaculos(escenario).subscribe({
+      next: (response: any) => {
+        this.ngZone.run(() => {
+          escenario.espectaculos = [...response];
+          this.cdr.detectChanges(); 
+        });
       },
-      (error: any)=> {
-        console.log("ERROR", error)
-        
+      error: (error: any) => {
+        console.log("ERROR obteniendo espectáculos", error);
       }
-    )
-
+    });
   }
-
 }
