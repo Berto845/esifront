@@ -3,12 +3,23 @@
 
 <ol>
   <li *ngFor="let escenario of escenarios">
-    <span (click)="getEspectaculos(escenario)">
+    <span (click)="getEspectaculos(escenario)" style="cursor: pointer;">
       {{ escenario.nombre }} - {{ escenario.descripcion }}
     </span>
-    <ul>
+    
+    <ul *ngIf="escenario.mostrarEspectaculos">
       <li *ngFor="let espectaculo of escenario.espectaculos">
-        {{ espectaculo.artista }} - {{ espectaculo.fecha }}
+        
+        <span (click)="getEntradas(espectaculo)" style="cursor: pointer; font-weight: bold;">
+          {{ espectaculo.artista }} - {{ espectaculo.fecha }}
+        </span>
+        
+        <ul *ngIf="espectaculo.mostrarEntradas">
+          <li>
+            (Entradas: {{ espectaculo.entradas?.length || 0 }})
+          </li>
+        </ul>
+
       </li>
     </ul>
   </li>

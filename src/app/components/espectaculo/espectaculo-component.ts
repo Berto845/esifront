@@ -32,15 +32,45 @@ export class EspectaculoComponent {
   }
 
   getEspectaculos(escenario: any) {
+
+    if (escenario.espectaculos) {
+      escenario.mostrarEspectaculos = !escenario.mostrarEspectaculos;
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.espectaculoService.getEspectaculos(escenario).subscribe({
       next: (response: any) => {
         this.ngZone.run(() => {
           escenario.espectaculos = [...response];
+          escenario.mostrarEspectaculos = true;
           this.cdr.detectChanges(); 
         });
       },
       error: (error: any) => {
         console.log("ERROR obteniendo espectáculos", error);
+      }
+    });
+  }
+
+  getEntradas(espectaculo: any) {
+
+    if (espectaculo.entradas) {
+      espectaculo.mostrarEntradas = !espectaculo.mostrarEntradas;
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.espectaculoService.getEntradas(espectaculo).subscribe({
+      next: (response: any) => {
+        this.ngZone.run(() => {
+          espectaculo.entradas = [...response];
+          espectaculo.mostrarEntradas = true;
+          this.cdr.detectChanges(); 
+        });
+      },
+      error: (error: any) => {
+        console.log("ERROR obteniendo entradas", error);
       }
     });
   }
