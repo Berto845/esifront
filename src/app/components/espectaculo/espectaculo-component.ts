@@ -53,7 +53,7 @@ export class EspectaculoComponent {
     });
   }
 
-  getEntradas(espectaculo: any) {
+  getNumeroEntradas(espectaculo: any) {
 
     if (espectaculo.entradas) {
       espectaculo.mostrarEntradas = !espectaculo.mostrarEntradas;
@@ -61,11 +61,33 @@ export class EspectaculoComponent {
       return;
     }
 
-    this.espectaculoService.getEntradas(espectaculo).subscribe({
+    this.espectaculoService.getNumeroEntradas(espectaculo).subscribe({
       next: (response: any) => {
         this.ngZone.run(() => {
           espectaculo.entradas = [...response];
+          this.getEntradasLibres(espectaculo);
           espectaculo.mostrarEntradas = true;
+          this.cdr.detectChanges(); 
+        });
+      },
+      error: (error: any) => {
+        console.log("ERROR obteniendo entradas", error);
+      }
+    });
+  }
+  getEntradasLibres(espectaculo: any) {
+
+    if (espectaculo.entradasLibres) {
+      espectaculo.mostrarEntradasLibres = !espectaculo.mostrarEntradasLibres;
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.espectaculoService.getEntradasLibres(espectaculo).subscribe({
+      next: (response: any) => {
+        this.ngZone.run(() => {
+          espectaculo.entradasLibres = [...response];
+          espectaculo.mostrarEntradasLibres = true;
           this.cdr.detectChanges(); 
         });
       },

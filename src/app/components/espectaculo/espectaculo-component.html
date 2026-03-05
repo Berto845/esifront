@@ -10,7 +10,7 @@
     <ul *ngIf="escenario.mostrarEspectaculos">
       <li *ngFor="let espectaculo of escenario.espectaculos">
         
-        <span (click)="getEntradas(espectaculo)" style="cursor: pointer; font-weight: bold;">
+        <span (click)="getNumeroEntradas(espectaculo)" style="cursor: pointer; font-weight: bold;">
           {{ espectaculo.artista }} - {{ espectaculo.fecha }}
         </span>
         
