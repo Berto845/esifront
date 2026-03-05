@@ -65,7 +65,6 @@ export class EspectaculoComponent {
       next: (response: any) => {
         this.ngZone.run(() => {
           espectaculo.entradas = [...response];
-          this.getEntradasLibres(espectaculo);
           espectaculo.mostrarEntradas = true;
           this.cdr.detectChanges(); 
         });

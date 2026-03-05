@@ -21,7 +21,7 @@ export class EspectaculoService {
   }
 
     getEntradasLibres(espectaculo: any) {
-    return this.http.get("");
+    return this.http.get(`http://localhost:8080/busqueda/getEntradasLibres?espectaculoId=${espectaculo.id}`);
   }
 
 }

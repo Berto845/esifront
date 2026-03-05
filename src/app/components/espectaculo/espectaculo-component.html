@@ -16,7 +16,15 @@
         
         <ul *ngIf="espectaculo.mostrarEntradas">
           <li>
-            (Entradas: {{ espectaculo.entradas?.length || 0 }})
+            <span (click)="getEntradasLibres(espectaculo)" style="cursor: pointer; color: green;">
+              Entradas: {{ espectaculo.entradas?.length || 0 }}
+            </span>
+            
+            <ul *ngIf="espectaculo.mostrarEntradasLibres">
+              <li *ngFor="let entrada of espectaculo.entradasLibres">
+                Entrada ID: {{ entrada.id }} - Precio: {{ entrada.precio }}
+              </li>
+            </ul>
           </li>
         </ul>
 
