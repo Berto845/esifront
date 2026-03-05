@@ -1,34 +1,67 @@
-<h1>Espectáculos</h1>
-<button (click)="getEscenarios()">Ver espectáculos</button>
+<section class="espectaculos-view">
+  <header class="cabecera">
+    <h1>Espectaculos</h1>
+    <button type="button" (click)="getEscenarios()">Cargar listado</button>
+  </header>
 
-<ol>
-  <li *ngFor="let escenario of escenarios">
-    <span (click)="getEspectaculos(escenario)" style="cursor: pointer;">
-      {{ escenario.nombre }} - {{ escenario.descripcion }}
-    </span>
-    
-    <ul *ngIf="escenario.mostrarEspectaculos">
-      <li *ngFor="let espectaculo of escenario.espectaculos">
-        
-        <span (click)="getNumeroEntradas(espectaculo)" style="cursor: pointer; font-weight: bold;">
-          {{ espectaculo.artista }} - {{ espectaculo.fecha }}
-        </span>
-        
-        <ul *ngIf="espectaculo.mostrarEntradas">
-          <li>
-            <span (click)="getEntradasLibres(espectaculo)" style="cursor: pointer; color: green;">
-              Entradas: {{ espectaculo.entradas?.length || 0 }}
-            </span>
-            
-            <ul *ngIf="espectaculo.mostrarEntradasLibres">
-              <li *ngFor="let entrada of espectaculo.entradasLibres">
-                Entrada ID: {{ entrada.id }} - Precio: {{ entrada.precio }}
-              </li>
-            </ul>
-          </li>
-        </ul>
+  <div class="listas" *ngIf="escenarios.length > 0">
+    <section class="panel panel-principal">
+      <h2>Lista principal</h2>
+      <ul class="lista">
+        <li *ngFor="let escenario of escenarios">
+          <button
+            type="button"
+            class="item-btn"
+            (click)="getEspectaculos(escenario)"
+          >
+            <span class="item-titulo">{{ escenario.nombre }}</span>
+            <span class="item-subtitulo">{{ escenario.descripcion }}</span>
+          </button>
+        </li>
+      </ul>
+    </section>
 
-      </li>
-    </ul>
-  </li>
-</ol>
+    <section class="panel" *ngFor="let escenario of escenarios">
+      <h2 *ngIf="escenario.mostrarEspectaculos">
+        Lista secundaria: {{ escenario.nombre }}
+      </h2>
+
+      <ul class="lista secundaria" *ngIf="escenario.mostrarEspectaculos">
+        <li *ngFor="let espectaculo of escenario.espectaculos">
+          <button
+            type="button"
+            class="item-btn item-btn-sec"
+            (click)="getNumeroEntradas(espectaculo)"
+          >
+            <span class="item-titulo">{{ espectaculo.artista }}</span>
+            <span class="item-subtitulo">{{ espectaculo.fecha }}</span>
+          </button>
+
+          <section class="panel-entradas" *ngIf="espectaculo.mostrarEntradas">
+            <div class="entradas-head">
+              <h3>Entradas</h3>
+              <button type="button" class="link-btn" (click)="getEntradasLibres(espectaculo)">
+                Ver entradas libres
+              </button>
+            </div>
+
+            <div class="entradas-grid">
+              <article
+                class="entrada-card"
+                *ngFor="let entrada of espectaculo.entradas"
+                [class.libre]="isEntradaLibre(espectaculo, entrada)"
+                [attr.data-precio]="((entrada.precio ?? 0) / 100 | number:'1.2-2') + ' €'"
+              >
+                <p class="entrada-id"><strong>ID:</strong> {{ entrada.id }}</p>
+              </article>
+            </div>
+          </section>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <p class="vacio" *ngIf="escenarios.length === 0">
+    Pulsa "Cargar listado" para mostrar los datos.
+  </p>
+</section>

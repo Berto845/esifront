@@ -95,4 +95,12 @@ export class EspectaculoComponent {
       }
     });
   }
+
+  isEntradaLibre(espectaculo: any, entrada: any): boolean {
+    if (!espectaculo?.mostrarEntradasLibres || !Array.isArray(espectaculo?.entradasLibres)) {
+      return false;
+    }
+
+    return espectaculo.entradasLibres.some((libre: any) => libre.id === entrada?.id);
+  }
 }
