@@ -42,14 +42,14 @@
 
 .listas {
 	display: grid;
-	gap: 1rem;
+	gap: 0.7rem;
 }
 
 .panel {
 	background: var(--panel);
 	border: 1px solid var(--line);
 	border-radius: 0.8rem;
-	padding: 0.9rem;
+	padding: 0.75rem;
 }
 
 .panel h2 {
@@ -63,7 +63,7 @@
 	padding: 0;
 	list-style: none;
 	display: grid;
-	gap: 0.5rem;
+	gap: 0.4rem;
 }
 
 .item-btn {
@@ -72,7 +72,7 @@
 	border: 1px solid var(--line);
 	background: #ffffff;
 	border-radius: 0.65rem;
-	padding: 0.65rem 0.75rem;
+	padding: 0.5rem 0.65rem;
 	cursor: pointer;
 	transition: background-color 0.2s ease, transform 0.15s ease;
 }
@@ -94,14 +94,14 @@
 .item-subtitulo {
 	display: block;
 	color: var(--muted);
-	font-size: 0.9rem;
+	font-size: 0.84rem;
 }
 
 .panel-entradas {
 	margin-top: 0.6rem;
 	border: 1px dashed #9ca3af;
 	border-radius: 0.65rem;
-	padding: 0.75rem;
+	padding: 0.6rem;
 	background: #f9fafb;
 }
 
@@ -114,7 +114,60 @@
 
 .entradas-head h3 {
 	margin: 0;
-	font-size: 1rem;
+	font-size: 0.95rem;
+}
+
+.zonas-grid {
+	margin-top: 0.55rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 0.45rem;
+}
+
+.zona-card {
+	text-align: left;
+	border: 1px solid #cbd5e1;
+	background: #ffffff;
+	border-radius: 0.55rem;
+	padding: 0.45rem 0.55rem;
+	cursor: pointer;
+	display: grid;
+	gap: 0.15rem;
+	transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.zona-card:hover {
+	border-color: var(--brand);
+	background: #f0fdfa;
+}
+
+.zona-card.activa {
+	border-color: #0f766e;
+	background: #ccfbf1;
+	box-shadow: inset 0 0 0 1px #0f766e;
+}
+
+.zona-nombre {
+	font-size: 0.86rem;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.zona-meta {
+	font-size: 0.78rem;
+	color: #475569;
+}
+
+.zona-tipo {
+	font-size: 0.74rem;
+	color: #64748b;
+	text-transform: capitalize;
+}
+
+.zona-precio {
+	font-size: 0.8rem;
+	color: #0f766e;
+	font-weight: 600;
 }
 
 .link-btn {
@@ -129,7 +182,7 @@
 .entradas-grid {
 	margin-top: 0.7rem;
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
 	gap: 0.45rem;
 }
 
@@ -138,8 +191,8 @@
 	background: var(--card);
 	border: 1px solid var(--line);
 	border-radius: 0.55rem;
-	padding: 0.35rem 0.45rem;
-	min-height: 38px;
+	padding: 0.3rem 0.4rem;
+	min-height: 34px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -158,7 +211,7 @@
 }
 
 .entrada-card::after {
-	content: "Precio: " attr(data-precio);
+	content: attr(data-tooltip);
 	position: absolute;
 	left: 50%;
 	bottom: calc(100% + 6px);

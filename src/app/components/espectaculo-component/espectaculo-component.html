@@ -48,16 +48,37 @@
               </button>
             </div>
 
-            <div class="entradas-grid">
+            <div class="zonas-grid" *ngIf="(espectaculo.zonasEntradas?.length ?? 0) > 0">
+              <button
+                type="button"
+                class="zona-card"
+                *ngFor="let zona of espectaculo.zonasEntradas"
+                [class.activa]="espectaculo.zonaActiva === zona.clave"
+                (click)="seleccionarZona(espectaculo, zona.clave)"
+              >
+                <span class="zona-nombre">{{ zona.nombre }}</span>
+                <span class="zona-tipo">Tipo: {{ zona.tipo }}</span>
+                <span class="zona-meta">{{ zona.total }} entradas</span>
+                <span class="zona-precio">
+                  {{ formatEuroDesdeCentimos(zona.minPrecio) }} - {{ formatEuroDesdeCentimos(zona.maxPrecio) }}
+                </span>
+              </button>
+            </div>
+
+            <div class="entradas-grid" *ngIf="getZonaActiva(espectaculo) as zonaActiva">
               <article
                 class="entrada-card"
-                *ngFor="let entrada of espectaculo.entradas"
+                *ngFor="let entrada of zonaActiva.entradas"
                 [class.libre]="isEntradaLibre(espectaculo, entrada)"
-                [attr.data-precio]="((entrada.precio ?? 0) / 100 | number:'1.2-2') + ' €'"
+                [attr.data-tooltip]="getTooltipEntrada(entrada)"
               >
                 <p class="entrada-id"><strong>ID:</strong> {{ entrada.id }}</p>
               </article>
             </div>
+
+            <p class="vacio" *ngIf="(espectaculo.zonasEntradas?.length ?? 0) === 0">
+              No hay entradas para este espectaculo.
+            </p>
           </section>
         </li>
       </ul>

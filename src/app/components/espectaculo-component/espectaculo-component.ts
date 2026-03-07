@@ -65,6 +65,8 @@ export class EspectaculoComponent {
       next: (response: any) => {
         this.ngZone.run(() => {
           espectaculo.entradas = [...response];
+          espectaculo.zonasEntradas = this.agruparEntradasPorZona(espectaculo.entradas);
+          espectaculo.zonaActiva = espectaculo.zonasEntradas.length > 0 ? espectaculo.zonasEntradas[0].clave : null;
           espectaculo.mostrarEntradas = true;
           this.cdr.detectChanges(); 
         });
@@ -73,6 +75,169 @@ export class EspectaculoComponent {
         console.log("ERROR obteniendo entradas", error);
       }
     });
+  }
+
+  seleccionarZona(espectaculo: any, claveZona: string): void {
+    espectaculo.zonaActiva = espectaculo.zonaActiva === claveZona ? null : claveZona;
+    this.cdr.detectChanges();
+  }
+
+  getZonaActiva(espectaculo: any): any {
+    if (!Array.isArray(espectaculo?.zonasEntradas) || !espectaculo?.zonaActiva) {
+      return null;
+    }
+
+    return espectaculo.zonasEntradas.find((zona: any) => zona.clave === espectaculo.zonaActiva) ?? null;
+  }
+
+  formatEuroDesdeCentimos(precioCentimos: number): string {
+    return `${(precioCentimos / 100).toFixed(2)} €`;
+  }
+
+  getTooltipEntrada(entrada: any): string {
+    const precio = this.formatEuroDesdeCentimos(Number(entrada?.precio ?? 0));
+    const tieneFila = entrada?.fila != null;
+    const tieneColumna = entrada?.columna != null;
+
+    if (tieneFila || tieneColumna) {
+      const filaTexto = tieneFila ? `Fila: ${entrada.fila}` : 'Fila: -';
+      const columnaTexto = tieneColumna ? `Columna: ${entrada.columna}` : 'Columna: -';
+      return `Precio: ${precio} | ${filaTexto} | ${columnaTexto}`;
+    }
+
+    return `Precio: ${precio}`;
+  }
+
+  private agruparEntradasPorZona(entradas: any[]): any[] {
+    if (!Array.isArray(entradas) || entradas.length === 0) {
+      return [];
+    }
+
+    const mapaZonas = new Map<string, { nombre: string; tipo: 'zona' | 'precisa'; entradas: any[] }>();
+
+    for (const entrada of entradas) {
+      const tipo = this.obtenerTipoEntrada(entrada);
+      const nombreZona = this.obtenerNombreZona(entrada, tipo);
+      const clave = `${tipo}::${nombreZona}`;
+
+      const grupo = mapaZonas.get(clave) ?? { nombre: nombreZona, tipo, entradas: [] };
+      grupo.entradas.push(entrada);
+      mapaZonas.set(clave, grupo);
+    }
+
+    return Array.from(mapaZonas.values())
+      .map((grupo) => {
+        const precios = grupo.entradas
+          .map((entrada: any) => Number(entrada?.precio ?? 0))
+          .filter((precio: number) => Number.isFinite(precio));
+
+        const minPrecio = precios.length > 0 ? Math.min(...precios) : 0;
+        const maxPrecio = precios.length > 0 ? Math.max(...precios) : 0;
+
+        return {
+          clave: `${grupo.tipo}::${grupo.nombre}`,
+          nombre: grupo.nombre,
+          tipo: grupo.tipo,
+          entradas: grupo.entradas,
+          minPrecio,
+          maxPrecio,
+          total: grupo.entradas.length,
+        };
+      })
+      .sort((a, b) => {
+        if (a.tipo !== b.tipo) {
+          return a.tipo === 'zona' ? -1 : 1;
+        }
+        return a.nombre.localeCompare(b.nombre, 'es');
+      });
+  }
+
+  private obtenerTipoEntrada(entrada: any): 'zona' | 'precisa' {
+    const candidatos = [
+      entrada?.tipoEntrada,
+      entrada?.tipo,
+      entrada?.kind,
+      entrada?.clase,
+      entrada?.categoria,
+    ];
+
+    for (const candidato of candidatos) {
+      if (typeof candidato !== 'string') {
+        continue;
+      }
+
+      const normalizado = this.normalizarTexto(candidato);
+      if (normalizado.includes('precis')) {
+        return 'precisa';
+      }
+
+      if (normalizado.includes('zona')) {
+        return 'zona';
+      }
+    }
+
+    if (entrada?.asiento != null || entrada?.fila != null || entrada?.butaca != null || entrada?.numeroAsiento != null) {
+      return 'precisa';
+    }
+
+    if (entrada?.columna != null || entrada?.planta != null) {
+      return 'precisa';
+    }
+
+    return 'zona';
+  }
+
+  private obtenerNombreZona(entrada: any, tipo: 'zona' | 'precisa'): string {
+    if (tipo === 'zona' && entrada?.zona != null) {
+      return `Zona ${entrada.zona}`;
+    }
+
+    if (tipo === 'precisa' && entrada?.planta != null) {
+      return `Planta ${entrada.planta}`;
+    }
+
+    const posiblesCampos = [
+      entrada?.zona,
+      entrada?.sector,
+      entrada?.area,
+      entrada?.seccion,
+      entrada?.ubicacion,
+      entrada?.grada,
+      entrada?.nombreZona,
+      entrada?.zonaNombre,
+      entrada?.tipo,
+    ];
+
+    for (const valor of posiblesCampos) {
+      if (typeof valor === 'string' && valor.trim().length > 0) {
+        return valor.trim();
+      }
+
+      if (typeof valor === 'number' && Number.isFinite(valor)) {
+        return tipo === 'zona' ? `Zona ${valor}` : `Grupo ${valor}`;
+      }
+
+      if (valor && typeof valor === 'object') {
+        const nombreObjeto = valor?.nombre ?? valor?.descripcion ?? '';
+        if (typeof nombreObjeto === 'string' && nombreObjeto.trim().length > 0) {
+          return nombreObjeto.trim();
+        }
+      }
+    }
+
+    if (tipo === 'precisa') {
+      return 'Entradas precisas';
+    }
+
+    return 'Zona general';
+  }
+
+  private normalizarTexto(valor: string): string {
+    return valor
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
   }
   getEntradasLibres(espectaculo: any) {
 
