@@ -1,6 +1,6 @@
 <section class="espectaculos-view">
   <header class="cabecera">
-    <h1>Espectaculos</h1>
+    <h1>Escenarios</h1>
     <button type="button" (click)="getEscenarios()">Cargar listado</button>
   </header>
 
@@ -22,11 +22,14 @@
     </section>
 
     <section class="panel" *ngFor="let escenario of escenarios">
-      <h2 *ngIf="escenario.mostrarEspectaculos">
+      <h2 *ngIf="escenario.mostrarEspectaculos && (escenario.espectaculos?.length ?? 0) > 0">
         Lista secundaria: {{ escenario.nombre }}
       </h2>
 
-      <ul class="lista secundaria" *ngIf="escenario.mostrarEspectaculos">
+      <ul
+        class="lista secundaria"
+        *ngIf="escenario.mostrarEspectaculos && (escenario.espectaculos?.length ?? 0) > 0"
+      >
         <li *ngFor="let espectaculo of escenario.espectaculos">
           <button
             type="button"
@@ -58,6 +61,10 @@
           </section>
         </li>
       </ul>
+
+      <p class="vacio" *ngIf="escenario.mostrarEspectaculos && (escenario.espectaculos?.length ?? 0) === 0">
+        No hay espectáculos para este escenario.
+      </p>
     </section>
   </div>
 
