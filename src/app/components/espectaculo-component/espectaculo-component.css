@@ -196,7 +196,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	cursor: default;
+	cursor: pointer;
 }
 
 .entrada-card p {
@@ -237,6 +237,12 @@
 	border-color: #14b8a6;
 	background: #ccfbf1;
 	box-shadow: inset 0 0 0 1px #0f766e;
+}
+
+.entrada-card.seleccionada {
+	border-color: #0f766e;
+	background: #ecfeff;
+	box-shadow: inset 0 0 0 2px #0f766e;
 }
 
 .vacio {

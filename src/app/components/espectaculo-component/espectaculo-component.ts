@@ -108,6 +108,32 @@ export class EspectaculoComponent {
     return `Precio: ${precio}`;
   }
 
+  toggleEntradaSeleccionada(espectaculo: any, entrada: any): void {
+    if (entrada?.id == null) {
+      return;
+    }
+
+    if (!(espectaculo.entradasSeleccionadas instanceof Set)) {
+      espectaculo.entradasSeleccionadas = new Set<number>();
+    }
+
+    if (espectaculo.entradasSeleccionadas.has(entrada.id)) {
+      espectaculo.entradasSeleccionadas.delete(entrada.id);
+    } else {
+      espectaculo.entradasSeleccionadas.add(entrada.id);
+    }
+
+    this.cdr.detectChanges();
+  }
+
+  isEntradaSeleccionada(espectaculo: any, entrada: any): boolean {
+    if (!(espectaculo?.entradasSeleccionadas instanceof Set) || entrada?.id == null) {
+      return false;
+    }
+
+    return espectaculo.entradasSeleccionadas.has(entrada.id);
+  }
+
   private agruparEntradasPorZona(entradas: any[]): any[] {
     if (!Array.isArray(entradas) || entradas.length === 0) {
       return [];

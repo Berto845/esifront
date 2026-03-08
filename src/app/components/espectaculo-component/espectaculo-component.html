@@ -70,7 +70,9 @@
                 class="entrada-card"
                 *ngFor="let entrada of zonaActiva.entradas"
                 [class.libre]="isEntradaLibre(espectaculo, entrada)"
+                [class.seleccionada]="isEntradaSeleccionada(espectaculo, entrada)"
                 [attr.data-tooltip]="getTooltipEntrada(entrada)"
+                (click)="toggleEntradaSeleccionada(espectaculo, entrada)"
               >
                 <p class="entrada-id"><strong>ID:</strong> {{ entrada.id }}</p>
               </article>
