@@ -24,4 +24,12 @@ export class EspectaculoService {
     return this.http.get(`http://localhost:8080/busqueda/getEntradasLibres?espectaculoId=${espectaculo.id}`);
   }
 
+  reservarEntrada(entradaId: number) {
+    return this.http.put<number>(`http://localhost:8080/reservas/reservar?idEntrada=${entradaId}`, {}, { withCredentials: true });
+  }
+
+  desreservarEntrada(entradaId: number) {
+    return this.http.put<number>(`http://localhost:8080/reservas/desreservar?idEntrada=${entradaId}`, {}, { withCredentials: true });
+  }
+
 }

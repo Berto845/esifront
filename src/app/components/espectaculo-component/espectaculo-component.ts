@@ -9,10 +9,11 @@ import { CommonModule } from '@angular/common';
   styleUrl: './espectaculo-component.css',
 })
 export class EspectaculoComponent {
-  escenarios: any[] = []; 
+  escenarios: any[] = [];
+  private entradasConOperacionPendiente = new Set<number>();
 
   constructor(
-    private espectaculoService: EspectaculoService, 
+    private espectaculoService: EspectaculoService,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone
   ) { }
@@ -21,8 +22,8 @@ export class EspectaculoComponent {
     this.espectaculoService.getEscenarios().subscribe({
       next: (response: any) => {
         this.ngZone.run(() => {
-          this.escenarios = [...response]; 
-          this.cdr.detectChanges(); 
+          this.escenarios = [...response];
+          this.cdr.detectChanges();
         });
       },
       error: (error) => {
@@ -44,7 +45,7 @@ export class EspectaculoComponent {
         this.ngZone.run(() => {
           escenario.espectaculos = [...response];
           escenario.mostrarEspectaculos = true;
-          this.cdr.detectChanges(); 
+          this.cdr.detectChanges();
         });
       },
       error: (error: any) => {
@@ -68,7 +69,7 @@ export class EspectaculoComponent {
           espectaculo.zonasEntradas = this.agruparEntradasPorZona(espectaculo.entradas);
           espectaculo.zonaActiva = espectaculo.zonasEntradas.length > 0 ? espectaculo.zonasEntradas[0].clave : null;
           espectaculo.mostrarEntradas = true;
-          this.cdr.detectChanges(); 
+          this.cdr.detectChanges();
         });
       },
       error: (error: any) => {
@@ -109,7 +110,8 @@ export class EspectaculoComponent {
   }
 
   toggleEntradaSeleccionada(espectaculo: any, entrada: any): void {
-    if (entrada?.id == null) {
+    const entradaId = this.parseEntradaId(entrada?.id);
+    if (entradaId == null || this.entradasConOperacionPendiente.has(entradaId)) {
       return;
     }
 
@@ -117,21 +119,58 @@ export class EspectaculoComponent {
       espectaculo.entradasSeleccionadas = new Set<number>();
     }
 
-    if (espectaculo.entradasSeleccionadas.has(entrada.id)) {
-      espectaculo.entradasSeleccionadas.delete(entrada.id);
+    const estabaSeleccionada = espectaculo.entradasSeleccionadas.has(entradaId);
+
+    if (estabaSeleccionada) {
+      espectaculo.entradasSeleccionadas.delete(entradaId);
+      this.entradasConOperacionPendiente.add(entradaId);
+      this.espectaculoService.desreservarEntrada(entradaId).subscribe({
+        next: () => {
+          this.entradasConOperacionPendiente.delete(entradaId);
+          this.cdr.detectChanges();
+        },
+        error: (error: any) => {
+          // Si falla la desreserva, restauramos la seleccion visual.
+          espectaculo.entradasSeleccionadas.add(entradaId);
+          this.entradasConOperacionPendiente.delete(entradaId);
+          console.log("ERROR desreservando entrada", error);
+          this.cdr.detectChanges();
+        }
+      });
+
     } else {
-      espectaculo.entradasSeleccionadas.add(entrada.id);
+      espectaculo.entradasSeleccionadas.add(entradaId);
+      this.entradasConOperacionPendiente.add(entradaId);
+      this.espectaculoService.reservarEntrada(entradaId).subscribe({
+        next: () => {
+          this.entradasConOperacionPendiente.delete(entradaId);
+          this.cdr.detectChanges();
+        },
+        error: (error: any) => {
+          // Si falla la reserva, quitamos la seleccion visual.
+          espectaculo.entradasSeleccionadas.delete(entradaId);
+          this.entradasConOperacionPendiente.delete(entradaId);
+          console.log("ERROR reservando entrada", error);
+          this.cdr.detectChanges();
+        }
+      });
     }
 
     this.cdr.detectChanges();
   }
 
   isEntradaSeleccionada(espectaculo: any, entrada: any): boolean {
-    if (!(espectaculo?.entradasSeleccionadas instanceof Set) || entrada?.id == null) {
+    const entradaId = this.parseEntradaId(entrada?.id);
+    if (!(espectaculo?.entradasSeleccionadas instanceof Set) || entradaId == null) {
       return false;
     }
 
-    return espectaculo.entradasSeleccionadas.has(entrada.id);
+    return espectaculo.entradasSeleccionadas.has(entradaId);
+  }
+
+  private parseEntradaId(id: unknown): number | null {
+    const entradaId = Number(id);
+    return Number.isFinite(entradaId) ? entradaId : null;
   }
 
   private agruparEntradasPorZona(entradas: any[]): any[] {
@@ -278,7 +317,7 @@ export class EspectaculoComponent {
         this.ngZone.run(() => {
           espectaculo.entradasLibres = [...response];
           espectaculo.mostrarEntradasLibres = true;
-          this.cdr.detectChanges(); 
+          this.cdr.detectChanges();
         });
       },
       error: (error: any) => {
