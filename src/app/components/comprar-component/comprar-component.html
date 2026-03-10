@@ -1,1 +1,31 @@
-<p>comprar-component works!</p>
+<div class="payment-container">
+  <h2>Completar Pago</h2>
+  
+  <div class="payment-details">
+    <p>Importe: {{ centimos / 100 | currency:'EUR' }}</p>
+    <p>Reserva #{{ idReserva }}</p>
+  </div>
+
+  <!-- Elemento de tarjeta de Stripe -->
+  <div class="form-group">
+    <label>Información de la tarjeta</label>
+    <div id="card-element" class="stripe-card-element"></div>
+  </div>
+
+  <!-- Mensajes -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+  
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <!-- Botón de pago -->
+  <button 
+    (click)="prepararYPagar()" 
+    [disabled]="isProcessing"
+    class="pay-button">
+    {{ isProcessing ? 'Procesando...' : 'Pagar' }}
+  </button>
+</div>

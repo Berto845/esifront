@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
+import { Router } from '@angular/router';
 import { EspectaculoService } from '../../services/espectaculo-service';
 import { CommonModule } from '@angular/common';
 
@@ -15,8 +16,13 @@ export class EspectaculoComponent {
   constructor(
     private espectaculoService: EspectaculoService,
     private cdr: ChangeDetectorRef,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private router: Router
   ) { }
+
+  irAPagar(): void {
+    this.router.navigate(['/comprar']);
+  }
 
   getEscenarios() {
     this.espectaculoService.getEscenarios().subscribe({
@@ -109,6 +115,7 @@ export class EspectaculoComponent {
     return `Precio: ${precio}`;
   }
 
+  //TODO que las entradas VENDIDAS se muestren en ROJO
   toggleEntradaSeleccionada(espectaculo: any, entrada: any): void {
     const entradaId = this.parseEntradaId(entrada?.id);
     if (entradaId == null || this.entradasConOperacionPendiente.has(entradaId)) {

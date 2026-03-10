@@ -94,4 +94,8 @@
   <p class="vacio" *ngIf="escenarios.length === 0">
     Pulsa "Cargar listado" para mostrar los datos.
   </p>
+
+  <div class="barra-pago" *ngIf="escenarios.length > 0">
+    <button type="button" class="btn-pagar" (click)="irAPagar()">Ir a pagar</button>
+  </div>
 </section>

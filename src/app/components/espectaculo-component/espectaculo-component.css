@@ -250,6 +250,27 @@
 	margin: 0.5rem 0 0;
 }
 
+.barra-pago {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 1.5rem;
+}
+
+.btn-pagar {
+	background: var(--brand);
+	color: #ffffff;
+	border: none;
+	border-radius: 0.5rem;
+	padding: 0.7rem 1.5rem;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.btn-pagar:hover {
+	filter: brightness(0.92);
+}
+
 @media (max-width: 768px) {
 	.espectaculos-view {
 		padding: 1rem;
