@@ -9,7 +9,7 @@
 	--card: #ffffff;
 
 	padding: 1.5rem;
-	background: linear-gradient(180deg, #fef9f3 0%, var(--bg) 100%);
+	background: #f4ecd8;
 	color: var(--text);
 }
 

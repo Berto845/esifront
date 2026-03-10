@@ -1,0 +1,37 @@
+:host {
+	display: block;
+	min-height: calc(100dvh - 60px);
+	background-color: #f4ecd8;
+}
+
+header {
+	min-height: calc(100dvh - 60px);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	padding: 1rem;
+	box-sizing: border-box;
+}
+
+.titulo,
+.subtitulo {
+	margin: 0.35rem 0;
+	transition: 0.8s ease-in-out;
+}
+
+.titulo {
+	font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+.subtitulo {
+	font-size: clamp(1.1rem, 2.4vw, 1.7rem);
+	font-weight: 500;
+}
+
+.titulo:hover,
+.subtitulo:hover {
+	transform: scale(1.08);
+    
+}
