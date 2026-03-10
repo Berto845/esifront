@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-espectaculo-component',
   imports: [CommonModule],
+  standalone: true,
   templateUrl: './espectaculo-component.html',
   styleUrl: './espectaculo-component.css',
 })

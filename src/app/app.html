@@ -1,1 +1,11 @@
+<nav class="navbar">
+	<div class="navbar__brand">ESI-ENTRADAS</div>
+
+	<ul class="navbar__links">
+		<li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a></li>
+		<li><a routerLink="/espectaculos" routerLinkActive="active">Espectaculos</a></li>
+		<li><a routerLink="/comprar" routerLinkActive="active">Comprar</a></li>
+	</ul>
+</nav>
+
 <router-outlet />
