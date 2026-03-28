@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -9,4 +10,10 @@ import { CommonModule } from '@angular/common';
   templateUrl: './inicio-component.html',
   styleUrl: './inicio-component.css',
 })
-export class InicioComponent { }
+export class InicioComponent {
+  constructor(private readonly router: Router) {}
+
+  irAEspectaculos(): void {
+    this.router.navigate(['/espectaculos']);
+  }
+}

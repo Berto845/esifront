@@ -30,6 +30,33 @@ header {
 	font-weight: 500;
 }
 
+.cta-espectaculos {
+	margin-top: 2rem;
+	padding: 0.9rem 1.8rem;
+	border: none;
+	border-radius: 999px;
+	background: linear-gradient(135deg, #ff5f2e 0%, #ffb238 100%);
+	color: #1c1205;
+	font-size: clamp(1rem, 2vw, 1.15rem);
+	font-weight: 700;
+	font-family: inherit;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: 0 12px 24px rgba(179, 83, 12, 0.28);
+	transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.cta-espectaculos:hover {
+	transform: translateY(-2px) scale(1.04);
+	box-shadow: 0 16px 30px rgba(179, 83, 12, 0.36);
+	filter: saturate(1.05);
+}
+
+.cta-espectaculos:focus-visible {
+	outline: 3px solid #3f2a0f;
+	outline-offset: 3px;
+}
+
 .titulo:hover,
 .subtitulo:hover {
 	transform: scale(1.08);

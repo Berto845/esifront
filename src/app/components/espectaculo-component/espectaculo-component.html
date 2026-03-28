@@ -6,7 +6,7 @@
 
   <div class="listas" *ngIf="escenarios.length > 0">
     <section class="panel panel-principal">
-      <h2>Lista principal</h2>
+      <h2>Escenarios disponibles</h2>
       <ul class="lista">
         <li *ngFor="let escenario of escenarios">
           <button
@@ -23,7 +23,7 @@
 
     <section class="panel" *ngFor="let escenario of escenarios">
       <h2 *ngIf="escenario.mostrarEspectaculos && (escenario.espectaculos?.length ?? 0) > 0">
-        Lista secundaria: {{ escenario.nombre }}
+        Espectáculos en {{ escenario.nombre }}
       </h2>
 
       <ul
@@ -37,7 +37,7 @@
             (click)="getNumeroEntradas(espectaculo)"
           >
             <span class="item-titulo">{{ espectaculo.artista }}</span>
-            <span class="item-subtitulo">{{ espectaculo.fecha }}</span>
+            <span class="item-subtitulo">{{ espectaculo.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
           </button>
 
           <section class="panel-entradas" *ngIf="espectaculo.mostrarEntradas">
