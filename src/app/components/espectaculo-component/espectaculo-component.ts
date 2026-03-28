@@ -65,6 +65,19 @@ export class EspectaculoComponent {
 
     if (espectaculo.entradas) {
       espectaculo.mostrarEntradas = !espectaculo.mostrarEntradas;
+      if (espectaculo.mostrarEntradas && !Array.isArray(espectaculo.entradasLibres)) {
+        this.espectaculoService.getEntradasLibres(espectaculo).subscribe({
+          next: (response: any) => {
+            this.ngZone.run(() => {
+              espectaculo.entradasLibres = [...response];
+              this.cdr.detectChanges();
+            });
+          },
+          error: (error: any) => {
+            console.log("ERROR obteniendo entradas", error);
+          }
+        });
+      }
       this.cdr.detectChanges();
       return;
     }
@@ -76,6 +89,17 @@ export class EspectaculoComponent {
           espectaculo.zonasEntradas = this.agruparEntradasPorZona(espectaculo.entradas);
           espectaculo.zonaActiva = espectaculo.zonasEntradas.length > 0 ? espectaculo.zonasEntradas[0].clave : null;
           espectaculo.mostrarEntradas = true;
+          this.espectaculoService.getEntradasLibres(espectaculo).subscribe({
+            next: (entradasLibres: any) => {
+              this.ngZone.run(() => {
+                espectaculo.entradasLibres = [...entradasLibres];
+                this.cdr.detectChanges();
+              });
+            },
+            error: (errorLibres: any) => {
+              console.log("ERROR obteniendo entradas", errorLibres);
+            }
+          });
           this.cdr.detectChanges();
         });
       },
@@ -335,7 +359,7 @@ export class EspectaculoComponent {
   }
 
   isEntradaLibre(espectaculo: any, entrada: any): boolean {
-    if (!espectaculo?.mostrarEntradasLibres || !Array.isArray(espectaculo?.entradasLibres)) {
+    if (!Array.isArray(espectaculo?.entradasLibres)) {
       return false;
     }
 
