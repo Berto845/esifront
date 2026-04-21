@@ -1,0 +1,185 @@
+.register-view {
+	min-height: calc(100dvh - 60px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1.5rem;
+	background: #f4ecd8;
+	color: #1c1205;
+	box-sizing: border-box;
+}
+
+.register-card {
+	width: 100%;
+	max-width: 380px;
+	padding: 2rem;
+	background: #fffdf8;
+	border: 1px solid rgba(159, 134, 107, 0.3);
+	border-radius: 1rem;
+	box-shadow: 0 8px 20px rgba(92, 63, 28, 0.1);
+}
+
+.register-card__title {
+	margin: 0 0 1.5rem;
+	font-size: 1.6rem;
+	line-height: 1.2;
+	color: #1c1205;
+	text-align: center;
+}
+
+.register-card__form {
+	display: grid;
+	gap: 1rem;
+}
+
+.field {
+	display: grid;
+	gap: 0.45rem;
+	font-weight: 600;
+	color: #47311e;
+}
+
+.field span {
+	font-size: 0.92rem;
+}
+
+.field input {
+	border: 1px solid #d7c7b0;
+	border-radius: 0.85rem;
+	padding: 0.9rem 1rem;
+	background: #fff;
+	font: inherit;
+	color: #1f2937;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.field input::placeholder {
+	color: #9c8c7a;
+}
+
+.field input:focus {
+	outline: none;
+	border-color: #0f766e;
+	box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+	transform: translateY(-1px);
+}
+
+.register-card__submit {
+	border: none;
+	border-radius: 0.75rem;
+	padding: 0.85rem 1rem;
+	background: #0f766e;
+	color: #ffffff;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.register-card__submit:hover:not(:disabled) {
+	background-color: #0d5f5a;
+	transform: translateY(-1px);
+}
+
+.register-card__submit:focus-visible {
+	outline: 2px solid #3f2a0f;
+	outline-offset: 2px;
+}
+
+.register-card__submit:disabled {
+	background-color: #b5bcc3;
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.register-card__link {
+	color: #0f766e;
+	text-decoration: none;
+	font-weight: 600;
+	display: inline;
+}
+
+.register-card__link:hover,
+.register-card__link:focus-visible {
+	text-decoration: underline;
+}
+
+.register-card__link--strong {
+	color: #ff6f2e;
+}
+
+.register-card__footer {
+	margin: 1rem 0 0;
+	color: #5b4634;
+	line-height: 1.55;
+}
+
+.password-strength {
+	margin-top: 0.4rem;
+	display: grid;
+	gap: 0.35rem;
+}
+
+.strength-bar {
+	height: 0.35rem;
+	border-radius: 999px;
+	background: #e5e7eb;
+	transition: background-color 0.3s ease;
+}
+
+.strength-weak .strength-bar {
+	background: #dc2626;
+	box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.strength-medium .strength-bar {
+	background: #f59e0b;
+	box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+}
+
+.strength-strong .strength-bar {
+	background: #10b981;
+	box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.strength-text {
+	font-size: 0.78rem;
+	font-weight: 600;
+	display: block;
+}
+
+.strength-weak .strength-text {
+	color: #dc2626;
+}
+
+.strength-medium .strength-text {
+	color: #f59e0b;
+}
+
+.strength-strong .strength-text {
+	color: #10b981;
+}
+
+.password-match {
+	margin-top: 0.4rem;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: #10b981;
+	display: none;
+}
+
+.password-match.match-error {
+	color: #dc2626;
+	display: block;
+}
+
+.match-text {
+	display: block;
+}
+
+@media (max-width: 560px) {
+	.register-card {
+		padding: 1.5rem;
+	}
+}

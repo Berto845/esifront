@@ -1,0 +1,33 @@
+<section class="login-view" aria-labelledby="login-title">
+	<div class="login-card">
+		<h1 id="login-title" class="login-card__title">Iniciar sesión</h1>
+
+		<form class="login-card__form" (submit)="onSubmit($event, email.value, password.value)">
+			<label class="field">
+				<span>Correo electrónico</span>
+				<input #email type="email" name="email" autocomplete="email" placeholder="tu@email.com" required />
+			</label>
+
+			<label class="field">
+				<span>Contraseña</span>
+				<input #password type="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
+			</label>
+
+			<div class="login-card__options">
+				<label class="remember">
+					<input type="checkbox" name="remember" />
+					<span>Recordarme</span>
+				</label>
+
+				<a href="#" class="login-card__link">He olvidado mi contraseña</a>
+			</div>
+
+			<button type="submit" class="login-card__submit">Iniciar sesión</button>
+
+			<p class="login-card__footer">
+				¿Todavía no tienes cuenta?
+				<a routerLink="/register" class="login-card__link login-card__link--strong">Crear una nueva</a>
+			</p>
+		</form>
+	</div>
+</section>

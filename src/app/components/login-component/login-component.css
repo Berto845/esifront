@@ -1,0 +1,142 @@
+.login-view {
+	min-height: calc(100dvh - 60px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1.5rem;
+	background: #f4ecd8;
+	color: #1c1205;
+	box-sizing: border-box;
+}
+
+.login-card {
+	width: 100%;
+	max-width: 380px;
+	padding: 2rem;
+	background: #fffdf8;
+	border: 1px solid rgba(159, 134, 107, 0.3);
+	border-radius: 1rem;
+	box-shadow: 0 8px 20px rgba(92, 63, 28, 0.1);
+}
+
+.login-card__title {
+	margin: 0 0 1.5rem;
+	font-size: 1.6rem;
+	line-height: 1.2;
+	color: #1c1205;
+	text-align: center;
+}
+.login-card__form {
+	display: grid;
+	gap: 1rem;
+}
+
+.field {
+	display: grid;
+	gap: 0.45rem;
+	font-weight: 600;
+	color: #47311e;
+}
+
+.field span {
+	font-size: 0.92rem;
+}
+
+.field input {
+	border: 1px solid #d7c7b0;
+	border-radius: 0.85rem;
+	padding: 0.9rem 1rem;
+	background: #fff;
+	font: inherit;
+	color: #1f2937;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.field input::placeholder {
+	color: #9c8c7a;
+}
+
+.field input:focus {
+	outline: none;
+	border-color: #0f766e;
+	box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+	transform: translateY(-1px);
+}
+
+.login-card__options {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+	font-size: 0.95rem;
+}
+
+.remember {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	color: #5b4634;
+	font-weight: 500;
+}
+
+.remember input {
+	width: 1rem;
+	height: 1rem;
+	accent-color: #0f766e;
+}
+
+.login-card__link {
+	color: #0f766e;
+	text-decoration: none;
+	font-weight: 600;
+	display: inline;
+}
+
+.login-card__link:hover,
+.login-card__link:focus-visible {
+	text-decoration: underline;
+}
+
+.login-card__link--strong {
+	color: #ff6f2e;
+}
+
+.login-card__submit {
+	border: none;
+	border-radius: 0.75rem;
+	padding: 0.85rem 1rem;
+	background: #0f766e;
+	color: #ffffff;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.login-card__submit:hover {
+	background-color: #0d5f5a;
+	transform: translateY(-1px);
+}
+
+.login-card__submit:focus-visible {
+	outline: 2px solid #3f2a0f;
+	outline-offset: 2px;
+}
+
+.login-card__footer {
+	margin: 0;
+	color: #5b4634;
+	line-height: 1.55;
+}
+
+@media (max-width: 560px) {
+	.login-card {
+		padding: 1.5rem;
+	}
+
+	.login-card__options {
+		align-items: flex-start;
+	}
+}
