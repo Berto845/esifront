@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+import { RegisterService } from '../../services/register-service';
 
 @Component({
   selector: 'app-register-component',
@@ -12,9 +13,67 @@ export class RegisterComponent {
   passwordMismatch = signal(false);
   passwordMatchText = signal('');
   confirmPasswordTouched = signal(false);
+  registerError = signal('');
+  registerSuccess = signal('');
+  isSubmitting = signal(false);
 
   private currentPassword = '';
   private currentConfirmPassword = '';
+
+  constructor(
+    private registerService: RegisterService,
+    private router: Router
+  ) {}
+
+  onSubmit(
+    event: Event,
+    nombre: string,
+    apellidos: string,
+    email: string,
+    password: string,
+    confirmPassword: string
+  ): void {
+    event.preventDefault();
+
+    if (!nombre.trim() || !apellidos.trim() || !email.trim()) {
+      this.registerError.set('Rellena todos los campos obligatorios.');
+      return;
+    }
+
+    this.currentPassword = password;
+    this.currentConfirmPassword = confirmPassword;
+    this.confirmPasswordTouched.set(true);
+    this.updatePasswordValidation();
+
+    if (!this.isFormValid()) {
+      this.registerError.set('Revisa la contraseña y su confirmacion.');
+      return;
+    }
+
+    this.registerError.set('');
+    this.registerSuccess.set('');
+    this.isSubmitting.set(true);
+
+    this.registerService
+      .register({ nombre, apellidos, email, password })
+      .subscribe({
+        next: (response) => {
+          this.isSubmitting.set(false);
+
+          if (response.trim().toLowerCase().includes('failed')) {
+            this.registerError.set('No se pudo crear la cuenta. Revisa los datos.');
+            return;
+          }
+
+          this.registerSuccess.set('Cuenta creada correctamente. Redirigiendo a login...');
+          this.router.navigate(['/login']);
+        },
+        error: () => {
+          this.isSubmitting.set(false);
+          this.registerError.set('No se pudo crear la cuenta. Intentalo de nuevo.');
+        },
+      });
+  }
 
   checkPasswordStrength(event: Event): void {
     const input = event.target as HTMLInputElement;
