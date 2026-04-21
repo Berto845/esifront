@@ -21,7 +21,8 @@ export class RegisterService {
         nombre: payload.nombre,
         apellidos: payload.apellidos,
         email: payload.email,
-        contrasena: payload.password
+        pwd1: payload.password,
+        pwd2: payload.password
       },
       {
         withCredentials: true,

@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { RegisterService } from '../../services/register-service';
+import { ValidatorService } from '../../services/validator.service';
 
 @Component({
   selector: 'app-register-component',
@@ -22,6 +23,7 @@ export class RegisterComponent {
 
   constructor(
     private registerService: RegisterService,
+    private validatorService: ValidatorService,
     private router: Router
   ) {}
 
@@ -35,8 +37,27 @@ export class RegisterComponent {
   ): void {
     event.preventDefault();
 
-    if (!nombre.trim() || !apellidos.trim() || !email.trim()) {
-      this.registerError.set('Rellena todos los campos obligatorios.');
+    const nombreError = this.validatorService.validateNombre(nombre);
+    if (nombreError) {
+      this.registerError.set(nombreError);
+      return;
+    }
+
+    const apellidosError = this.validatorService.validateApellidos(apellidos);
+    if (apellidosError) {
+      this.registerError.set(apellidosError);
+      return;
+    }
+
+    const emailError = this.validatorService.validateEmail(email);
+    if (emailError) {
+      this.registerError.set(emailError);
+      return;
+    }
+
+    const passwordError = this.validatorService.validatePassword(password);
+    if (passwordError) {
+      this.registerError.set(passwordError);
       return;
     }
 
@@ -60,7 +81,7 @@ export class RegisterComponent {
         next: (response) => {
           this.isSubmitting.set(false);
 
-          if (response.trim().toLowerCase().includes('failed')) {
+          if (typeof response === 'string' && response.trim().toLowerCase().includes('failed')) {
             this.registerError.set('No se pudo crear la cuenta. Revisa los datos.');
             return;
           }
@@ -68,9 +89,9 @@ export class RegisterComponent {
           this.registerSuccess.set('Cuenta creada correctamente. Redirigiendo a login...');
           this.router.navigate(['/login']);
         },
-        error: () => {
+        error: (err) => {
           this.isSubmitting.set(false);
-          this.registerError.set('No se pudo crear la cuenta. Intentalo de nuevo.');
+          this.registerError.set(err.error?.message || 'No se pudo crear la cuenta. Intentalo de nuevo.');
         },
       });
   }
