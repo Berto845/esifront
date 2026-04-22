@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../services/login-service';
@@ -11,34 +11,26 @@ import { ValidatorService } from '../../services/validator.service';
   styleUrl: './login-component.css',
 })
 export class LoginComponent {
-  errorMessage: string | null = null;
+  errorMessage = signal<string | null>(null);
 
   constructor(
     private loginService: LoginService,
-    private validatorService: ValidatorService,
     private router: Router
   ) { }
 
   onSubmit(event: Event, email: string, password: string): void {
     event.preventDefault();
-    this.errorMessage = null;
+    this.errorMessage.set(null);
 
-    const emailError = this.validatorService.validateEmail(email);
-    if (emailError) {
-      this.errorMessage = emailError;
-      return;
-    }
-
-    const passwordError = this.validatorService.validatePassword(password);
-    if (passwordError) {
-      this.errorMessage = passwordError;
+    if (!email || !password) {
+      this.errorMessage.set('Error en el inicio de sesión');
       return;
     }
 
     this.loginService.login(email, password).subscribe({
       next: (response) => {
         if (response.trim() === 'Login failed' || response.trim() === '') {
-          this.errorMessage = 'Login failed. Credenciales incorrectas.';
+          this.errorMessage.set('Error en el inicio de sesión');
           return;
         }
         // Guardar token/usuario si es necesario, o navegar a inicio
@@ -46,9 +38,8 @@ export class LoginComponent {
       },
       error: (err) => {
         console.error('Login failed', err);
-        this.errorMessage = err.error?.message || 'Error en el inicio de sesión';
+        this.errorMessage.set('Error en el inicio de sesión');
       }
     });
   }
-  
 }

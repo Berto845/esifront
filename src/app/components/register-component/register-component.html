@@ -1,28 +1,29 @@
 <section class="register-view" aria-labelledby="register-title">
 	<div class="register-card">
 		<h1 id="register-title" class="register-card__title">Crear cuenta</h1>
+		<p class="required-info">Los campos marcados con * son obligatorios.</p>
 
 		<form
 			class="register-card__form"
 			(submit)="onSubmit($event, nombre.value, apellidos.value, email.value, password.value, confirmPassword.value)"
 		>
 			<label class="field">
-				<span>Nombre</span>
+				<span>Nombre *</span>
 				<input #nombre type="text" name="nombre" autocomplete="given-name" placeholder="Tu nombre" required />
 			</label>
 
 			<label class="field">
-				<span>Apellidos</span>
+				<span>Apellidos *</span>
 				<input #apellidos type="text" name="apellidos" autocomplete="family-name" placeholder="Tus apellidos" required />
 			</label>
 
 			<label class="field">
-				<span>Correo electrónico</span>
+				<span>Correo electrónico *</span>
 				<input #email type="email" name="email" autocomplete="email" placeholder="tu@email.com" required />
 			</label>
 
 			<label class="field">
-				<span>Contraseña</span>
+				<span>Contraseña *</span>
 				<input 
 					#password
 					type="password" 
@@ -38,7 +39,7 @@
 			</label>
 
 			<label class="field">
-				<span>Confirmar contraseña</span>
+				<span>Confirmar contraseña *</span>
 				<input 
 					#confirmPassword
 					type="password" 

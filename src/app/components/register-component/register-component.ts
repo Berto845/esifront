@@ -82,7 +82,7 @@ export class RegisterComponent {
           this.isSubmitting.set(false);
 
           if (typeof response === 'string' && response.trim().toLowerCase().includes('failed')) {
-            this.registerError.set('No se pudo crear la cuenta. Revisa los datos.');
+            this.registerError.set('Error en el registro');
             return;
           }
 
@@ -91,7 +91,7 @@ export class RegisterComponent {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          this.registerError.set(err.error?.message || 'No se pudo crear la cuenta. Intentalo de nuevo.');
+          this.registerError.set(err.error?.message || err.error || 'Error en el registro');
         },
       });
   }
