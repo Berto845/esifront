@@ -2,7 +2,6 @@ import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../services/login-service';
-import { ValidatorService } from '../../services/validator.service';
 
 @Component({
   selector: 'app-login-component',
@@ -12,6 +11,7 @@ import { ValidatorService } from '../../services/validator.service';
 })
 export class LoginComponent {
   errorMessage = signal<string | null>(null);
+  private failedAttempts = 0;
 
   constructor(
     private loginService: LoginService,
@@ -30,16 +30,29 @@ export class LoginComponent {
     this.loginService.login(email, password).subscribe({
       next: (response) => {
         if (response.trim() === 'Login failed' || response.trim() === '') {
-          this.errorMessage.set('Error en el inicio de sesión');
+          this.handleFailedLogin();
           return;
         }
+
+        this.failedAttempts = 0;
+        this.errorMessage.set(null);
         // Guardar token/usuario si es necesario, o navegar a inicio
         this.router.navigate(['/']);
       },
       error: (err) => {
         console.error('Login failed', err);
-        this.errorMessage.set('Error en el inicio de sesión');
+        this.handleFailedLogin();
       }
     });
+  }
+
+  private handleFailedLogin(): void {
+    this.failedAttempts += 1;
+    this.errorMessage.set('Error en el inicio de sesión');
+
+    if (this.failedAttempts === 3) {
+      window.alert('Se han detectado varios intentos fallidos de inicio de sesión.');
+      this.failedAttempts = 0; // Reiniciar contador después de la alerta
+    }
   }
 }
