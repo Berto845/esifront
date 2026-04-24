@@ -19,10 +19,14 @@ export class ComprarService {
     );
   }
 
-  async confirmarPago(): Promise<string> {
+  async confirmarPago(email?: string): Promise<string> {
+    const body = email?.trim() ? { email: email.trim() } : {};
+
     return firstValueFrom(
-      this.http.post<string>(`${this.baseUrl}/confirmar`, {}, 
-      { responseType: 'text' as 'json', withCredentials: true })
+      this.http.post<string>(`${this.baseUrl}/confirmar`, body, {
+        responseType: 'text' as 'json',
+        withCredentials: true,
+      })
     );
   }
 
