@@ -4,11 +4,12 @@ import { EspectaculoComponent } from './components/espectaculo-component/especta
 import { InicioComponent } from './components/inicio-component/inicio-component';
 import { LoginComponent } from './components/login-component/login-component';
 import { RegisterComponent } from './components/register-component/register-component';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
     {path: "", component: InicioComponent},
     {path: "espectaculos", component: EspectaculoComponent},
-    {path: "comprar", component: ComprarComponent},
+    {path: "comprar", component: ComprarComponent, canActivate: [authGuard]},
     {path: "login", component: LoginComponent},
     {path: "register", component: RegisterComponent},
 ];

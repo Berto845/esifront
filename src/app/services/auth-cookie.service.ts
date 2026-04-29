@@ -1,0 +1,126 @@
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+
+export interface UserSession {
+  token: string;
+  userId: number;
+  email: string;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthCookieService {
+  private readonly TOKEN_KEY = 'auth_token';
+  private readonly USER_ID_KEY = 'user_id';
+  private readonly EMAIL_KEY = 'user_email';
+  private readonly COOKIE_EXPIRY_DAYS = 7;
+  private platformId = inject(PLATFORM_ID);
+  private isBrowser = isPlatformBrowser(this.platformId);
+
+  constructor() {}
+
+  /**
+   * Guarda los datos de sesión en cookies
+   */
+  saveUserSession(session: UserSession): void {
+    if (!this.isBrowser) return;
+    this.setCookie(this.TOKEN_KEY, session.token, this.COOKIE_EXPIRY_DAYS);
+    this.setCookie(this.USER_ID_KEY, session.userId.toString(), this.COOKIE_EXPIRY_DAYS);
+    this.setCookie(this.EMAIL_KEY, session.email, this.COOKIE_EXPIRY_DAYS);
+  }
+
+  /**
+   * Obtiene la sesión de usuario desde cookies
+   */
+  getUserSession(): UserSession | null {
+    if (!this.isBrowser) return null;
+    
+    const token = this.getCookie(this.TOKEN_KEY);
+    const userId = this.getCookie(this.USER_ID_KEY);
+    const email = this.getCookie(this.EMAIL_KEY);
+
+    if (token && userId && email) {
+      return {
+        token,
+        userId: parseInt(userId, 10),
+        email,
+      };
+    }
+    return null;
+  }
+
+  /**
+   * Verifica si el usuario está autenticado
+   */
+  isAuthenticated(): boolean {
+    return this.getUserSession() !== null;
+  }
+
+  /**
+   * Limpia las cookies de sesión
+   */
+  clearUserSession(): void {
+    if (!this.isBrowser) return;
+    this.deleteCookie(this.TOKEN_KEY);
+    this.deleteCookie(this.USER_ID_KEY);
+    this.deleteCookie(this.EMAIL_KEY);
+  }
+
+  /**
+   * Obtiene el token JWT
+   */
+  getToken(): string | null {
+    if (!this.isBrowser) return null;
+    return this.getCookie(this.TOKEN_KEY);
+  }
+
+  /**
+   * Obtiene el ID del usuario
+   */
+  getUserId(): number | null {
+    if (!this.isBrowser) return null;
+    const userId = this.getCookie(this.USER_ID_KEY);
+    return userId ? parseInt(userId, 10) : null;
+  }
+
+  /**
+   * Obtiene el email del usuario
+   */
+  getEmail(): string | null {
+    if (!this.isBrowser) return null;
+    return this.getCookie(this.EMAIL_KEY);
+  }
+
+  /**
+   * Establece una cookie
+   */
+  private setCookie(name: string, value: string, days: number): void {
+    const date = new Date();
+    date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+    const expires = `expires=${date.toUTCString()}`;
+    document.cookie = `${name}=${encodeURIComponent(value)};${expires};path=/;SameSite=Lax`;
+  }
+
+  /**
+   * Obtiene una cookie
+   */
+  private getCookie(name: string): string | null {
+    const nameEQ = `${name}=`;
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+      cookie = cookie.trim();
+      if (cookie.startsWith(nameEQ)) {
+        return decodeURIComponent(cookie.substring(nameEQ.length));
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Elimina una cookie
+   */
+  private deleteCookie(name: string): void {
+    this.setCookie(name, '', -1);
+  }
+}

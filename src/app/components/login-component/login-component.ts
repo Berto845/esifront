@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { LoginService } from '../../services/login-service';
+import { AuthCookieService } from '../../services/auth-cookie.service';
+import { ComprarService } from '../../services/comprar-service';
 
 @Component({
   selector: 'app-login-component',
@@ -12,11 +14,20 @@ import { LoginService } from '../../services/login-service';
 export class LoginComponent {
   errorMessage = signal<string | null>(null);
   private failedAttempts = 0;
+  private returnUrl: string = '/';
 
   constructor(
     private loginService: LoginService,
-    private router: Router
-  ) { }
+    private authCookieService: AuthCookieService,
+    private comprarService: ComprarService,
+    private router: Router,
+    private activatedRoute: ActivatedRoute
+  ) {
+    // Obtener la URL de retorno si existe
+    this.activatedRoute.queryParams.subscribe(params => {
+      this.returnUrl = params['returnUrl'] || '/';
+    });
+  }
 
   onSubmit(event: Event, email: string, password: string): void {
     event.preventDefault();
@@ -29,15 +40,31 @@ export class LoginComponent {
 
     this.loginService.login(email, password).subscribe({
       next: (response) => {
-        if (response.trim() === 'Login failed' || response.trim() === '') {
+        // Validar que tenemos los datos necesarios
+        if (!response || !response.token || !response.userId) {
           this.handleFailedLogin();
           return;
         }
 
+        // Guardar la sesión en cookies
+        this.authCookieService.saveUserSession({
+          token: response.token,
+          userId: response.userId,
+          email: response.email,
+        });
+
         this.failedAttempts = 0;
         this.errorMessage.set(null);
-        // Guardar token/usuario si es necesario, o navegar a inicio
-        this.router.navigate(['/']);
+
+        // Guardar la sesión en el backend
+        this.comprarService.saveUserSession().then(() => {
+          // Navegar a la URL de retorno o a inicio
+          this.router.navigateByUrl(this.returnUrl);
+        }).catch((error) => {
+          console.error('Error guardando sesión en backend:', error);
+          // Aún así navegar, pero registrar el error
+          this.router.navigateByUrl(this.returnUrl);
+        });
       },
       error: (err) => {
         console.error('Login failed', err);
