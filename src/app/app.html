@@ -20,7 +20,7 @@
 					@if (!isLoggedIn()) {
 						<a routerLink="/login" routerLinkActive="active" class="navbar__account-item" role="menuitem" (click)="closeAccountMenu()">Login</a>
 					} @else {
-						<button type="button" class="navbar__account-item" disabled>Mi taquilla</button>
+						<a routerLink="/mi-taquilla" routerLinkActive="active" class="navbar__account-item" role="menuitem" (click)="closeAccountMenu()">Mi taquilla</a>
 						<a routerLink="/logout" routerLinkActive="active" class="navbar__account-item" role="menuitem" (click)="closeAccountMenu()">Logout</a>
 						<a routerLink="/cancelar-cuenta" routerLinkActive="active" class="navbar__account-item" role="menuitem" (click)="closeAccountMenu()">Eliminar</a>
 					}

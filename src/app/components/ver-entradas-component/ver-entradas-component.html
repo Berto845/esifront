@@ -1,1 +1,42 @@
-<p>ver-entradas-component works!</p>
+<div class="entradas-container">
+  <h2 class="entradas-title">Mi Taquilla</h2>
+
+  <div *ngIf="isLoading()" class="entradas-loading">
+    <p>Cargando tus entradas...</p>
+  </div>
+
+  <div *ngIf="error()" class="entradas-error">
+    <p>{{ error() }}</p>
+  </div>
+
+  <div *ngIf="!isLoading() && !error() && entradas().length === 0" class="entradas-empty">
+    <p>No tienes entradas compradas aún.</p>
+  </div>
+
+  <div *ngIf="!isLoading() && !error() && entradas().length > 0" class="entradas-grid">
+    <div *ngFor="let entrada of entradas()" class="entrada-card">
+      <div class="entrada-header">
+        <h3 class="entrada-artist">{{ entrada.artista }}</h3>
+      </div>
+
+      <div class="entrada-details">
+        <div class="detail-row">
+          <span class="detail-label">Fecha:</span>
+          <span class="detail-value">{{ formatearFecha(entrada.fecha) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Escenario:</span>
+          <span class="detail-value">{{ entrada.escenarioNombre }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Precio:</span>
+          <span class="detail-value">{{ formatearPrecio(entrada.precio) }} €</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">ID Entrada:</span>
+          <span class="detail-value">#{{ entrada.id }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
