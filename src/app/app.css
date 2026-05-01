@@ -56,8 +56,8 @@
 
 .navbar__account-menu {
 	position: absolute;
-	top: calc(100% + 0.75rem);
-	right: 0;
+	top: calc(100% + 1.2rem);
+	right: 0.2rem;
 	display: flex;
 	flex-direction: column;
 	min-width: 13rem;
@@ -66,6 +66,19 @@
 	background: rgba(17, 24, 39, 0.98);
 	box-shadow: 0 1.25rem 2.5rem rgba(15, 23, 42, 0.3);
 	z-index: 20;
+}
+
+.navbar__account-menu::before {
+	content: '';
+	position: absolute;
+	top: -0.5rem;
+	right: 1.5rem;
+	width: 0;
+	height: 0;
+	border-left: 0.5rem solid transparent;
+	border-right: 0.5rem solid transparent;
+	border-bottom: 0.5rem solid rgba(17, 24, 39, 0.98);
+	z-index: 21;
 }
 
 .navbar__account-item {
