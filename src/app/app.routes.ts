@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { ComprarComponent } from './components/comprar-component/comprar-component';
+import { CancelarCuentaComponent } from './components/cancelar-cuenta-component/cancelar-cuenta-component';
 import { EspectaculoComponent } from './components/espectaculo-component/espectaculo-component';
 import { InicioComponent } from './components/inicio-component/inicio-component';
 import { LoginComponent } from './components/login-component/login-component';
@@ -10,6 +11,7 @@ export const routes: Routes = [
     {path: "", component: InicioComponent},
     {path: "espectaculos", component: EspectaculoComponent},
     {path: "comprar", component: ComprarComponent, canActivate: [authGuard]},
+    {path: "cancelar-cuenta", component: CancelarCuentaComponent, canActivate: [authGuard]},
     {path: "login", component: LoginComponent},
     {path: "register", component: RegisterComponent},
 ];

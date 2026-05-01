@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 export interface UserSession {
@@ -17,6 +17,7 @@ export class AuthCookieService {
   private readonly COOKIE_EXPIRY_DAYS = 7;
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
+  private isAuthenticatedSignal = signal(this.checkAuthenticated());
 
   constructor() {}
 
@@ -28,6 +29,7 @@ export class AuthCookieService {
     this.setCookie(this.TOKEN_KEY, session.token, this.COOKIE_EXPIRY_DAYS);
     this.setCookie(this.USER_ID_KEY, session.userId.toString(), this.COOKIE_EXPIRY_DAYS);
     this.setCookie(this.EMAIL_KEY, session.email, this.COOKIE_EXPIRY_DAYS);
+    this.isAuthenticatedSignal.set(true);
   }
 
   /**
@@ -54,7 +56,7 @@ export class AuthCookieService {
    * Verifica si el usuario está autenticado
    */
   isAuthenticated(): boolean {
-    return this.getUserSession() !== null;
+    return this.isAuthenticatedSignal();
   }
 
   /**
@@ -65,6 +67,7 @@ export class AuthCookieService {
     this.deleteCookie(this.TOKEN_KEY);
     this.deleteCookie(this.USER_ID_KEY);
     this.deleteCookie(this.EMAIL_KEY);
+    this.isAuthenticatedSignal.set(false);
   }
 
   /**
@@ -122,5 +125,16 @@ export class AuthCookieService {
    */
   private deleteCookie(name: string): void {
     this.setCookie(name, '', -1);
+  }
+
+  /**
+   * Verifica el estado actual de autenticación leyendo las cookies
+   */
+  private checkAuthenticated(): boolean {
+    if (!this.isBrowser) return false;
+    const token = this.getCookie(this.TOKEN_KEY);
+    const userId = this.getCookie(this.USER_ID_KEY);
+    const email = this.getCookie(this.EMAIL_KEY);
+    return !!(token && userId && email);
   }
 }

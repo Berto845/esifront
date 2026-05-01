@@ -1,0 +1,42 @@
+<section class="cancel-account-view" aria-labelledby="cancel-account-title">
+	<div class="cancel-account-card">
+		<p class="cancel-account-card__eyebrow">Gestión de cuenta</p>
+		<h1 id="cancel-account-title" class="cancel-account-card__title">Cancelar cuenta</h1>
+		<p class="cancel-account-card__text">
+			Esta acción eliminará tu cuenta y la sesión asociada de la base de datos. Si aceptas, volverás automáticamente al login.
+		</p>
+
+		<div class="cancel-account-card__actions">
+			<button
+				type="button"
+				class="cancel-account-card__button cancel-account-card__button--danger"
+				(click)="confirmarCancelacion()"
+				[disabled]="isSubmitting()"
+			>
+				Sí, cancelar mi cuenta
+			</button>
+			<button
+				type="button"
+				class="cancel-account-card__button cancel-account-card__button--secondary"
+				(click)="volverAlInicio()"
+				[disabled]="isSubmitting()"
+			>
+				Volver al inicio
+			</button>
+		</div>
+
+		@if (statusMessage()) {
+			<p
+				class="cancel-account-status"
+				[class.cancel-account-status--error]="statusType() === 'error'"
+				[class.cancel-account-status--success]="statusType() === 'success'"
+			>
+				{{ statusMessage() }}
+			</p>
+		}
+
+		@if (isSubmitting()) {
+			<p class="cancel-account-card__loading">Eliminando la cuenta...</p>
+		}
+	</div>
+</section>

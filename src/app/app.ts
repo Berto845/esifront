@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthCookieService } from './services/auth-cookie.service';
 
 @Component({
   selector: 'app-root',
@@ -8,5 +9,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('esifront');
+  private readonly authCookieService = inject(AuthCookieService);
+  protected readonly isLoggedIn = computed(() => this.authCookieService.isAuthenticated());
 }
