@@ -4,12 +4,29 @@
 	<ul class="navbar__links">
 		<li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a></li>
 		<li><a routerLink="/espectaculos" routerLinkActive="active">Espectaculos</a></li>
-		@if (!isLoggedIn()) {
-			<li><a routerLink="/login" routerLinkActive="active">Login</a></li>
-		} @else {
-			<li><a routerLink="/cancelar-cuenta" routerLinkActive="active">Cancelar cuenta</a></li>
-			<li><a routerLink="/logout" routerLinkActive="active">Cerrar sesión</a></li>
-		}
+		<li class="navbar__account">
+			<button
+				type="button"
+				class="navbar__account-toggle"
+				(click)="toggleAccountMenu()"
+				[attr.aria-expanded]="isAccountMenuOpen()"
+				aria-haspopup="menu"
+			>
+				Mi Cuenta
+			</button>
+
+			@if (isAccountMenuOpen()) {
+				<div class="navbar__account-menu" role="menu" aria-label="Opciones de Mi Cuenta">
+					@if (!isLoggedIn()) {
+						<a routerLink="/login" routerLinkActive="active" class="navbar__account-item" role="menuitem" (click)="closeAccountMenu()">Login</a>
+					} @else {
+						<button type="button" class="navbar__account-item" disabled>Mi taquilla</button>
+						<a routerLink="/logout" routerLinkActive="active" class="navbar__account-item" role="menuitem" (click)="closeAccountMenu()">Logout</a>
+						<a routerLink="/cancelar-cuenta" routerLinkActive="active" class="navbar__account-item" role="menuitem" (click)="closeAccountMenu()">Eliminar</a>
+					}
+				</div>
+			}
+		</li>
 	</ul>
 </nav>
 

@@ -13,6 +13,7 @@
 
 .navbar__links {
 	display: flex;
+	align-items: center;
 	gap: 1rem;
 	list-style: none;
 	margin: 0;
@@ -29,15 +30,66 @@
 	color: #60a5fa;
 }
 
-.navbar__links-button {
+.navbar__account {
+	position: relative;
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+.navbar__account-toggle {
+	appearance: none;
 	border: 0;
 	padding: 0;
 	background: transparent;
 	color: #e5e7eb;
 	font: inherit;
+	text-decoration: none;
 	cursor: pointer;
+	transition: color 0.2s ease;
 }
 
-.navbar__links-button:hover {
+.navbar__account-toggle:hover {
 	color: #60a5fa;
+}
+
+.navbar__account-menu {
+	position: absolute;
+	top: calc(100% + 0.75rem);
+	right: 0;
+	display: flex;
+	flex-direction: column;
+	min-width: 13rem;
+	padding: 0.5rem;
+	border-radius: 1rem;
+	background: rgba(17, 24, 39, 0.98);
+	box-shadow: 0 1.25rem 2.5rem rgba(15, 23, 42, 0.3);
+	z-index: 20;
+}
+
+.navbar__account-item {
+	border: 0;
+	padding: 0.75rem 0.9rem;
+	border-radius: 0.75rem;
+	background: transparent;
+	color: #e5e7eb;
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navbar__account-item:hover,
+.navbar__account-item.active {
+	background: rgba(96, 165, 250, 0.14);
+	color: #93c5fd;
+}
+
+.navbar__account-item:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+	background: transparent;
+	color: #9ca3af;
 }
