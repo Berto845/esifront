@@ -1,0 +1,16 @@
+<section class="logout-view" aria-labelledby="logout-title">
+	<div class="logout-card">
+		<p class="logout-card__eyebrow">Sesión activa</p>
+		<h1 id="logout-title" class="logout-card__title">Cerrar sesión</h1>
+		<p class="logout-card__text">Al confirmar, se borrará tu sesión local y volverás al panel de login.</p>
+
+		<div class="logout-card__actions">
+			<button type="button" class="logout-card__button logout-card__button--primary" (click)="cerrarSesion()" [disabled]="isSubmitting()">Cerrar sesión</button>
+			<button type="button" class="logout-card__button logout-card__button--secondary" (click)="volver()" [disabled]="isSubmitting()">Volver</button>
+		</div>
+
+		@if (statusMessage()) {
+			<p class="logout-status" [class.logout-status--error]="statusType() === 'error'" [class.logout-status--success]="statusType() === 'success'">{{ statusMessage() }}</p>
+		}
+	</div>
+</section>
