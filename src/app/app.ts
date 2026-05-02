@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, HostListener } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthCookieService } from './services/auth-cookie.service';
 
@@ -19,5 +19,13 @@ export class App {
 
   closeAccountMenu(): void {
     this.isAccountMenuOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.navbar__account')) {
+      this.closeAccountMenu();
+    }
   }
 }
