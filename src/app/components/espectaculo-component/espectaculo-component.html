@@ -1,7 +1,54 @@
 <section class="espectaculos-view">
   <header class="cabecera">
-    <h1>Escenarios</h1>
-    <button type="button" (click)="getEscenarios()">Cargar listado</button>
+    <div class="cabecera-titulo">
+      <h1>Espectáculos</h1>
+    </div>
+    
+    <div class="filtros-container">
+      <div class="filtro-group">
+        <label for="filtro-artista">Artista</label>
+        <input
+          id="filtro-artista"
+          type="text"
+          placeholder="Nombre del artista"
+          [value]="filtroArtista()"
+          (input)="filtroArtista.set($any($event.target).value)"
+        />
+      </div>
+      <div class="filtro-group">
+        <label for="filtro-fecha">Fecha</label>
+        <input
+          id="filtro-fecha"
+          type="date"
+          [value]="filtroFecha()"
+          (input)="filtroFecha.set($any($event.target).value)"
+        />
+      </div>
+      <div class="filtro-group">
+        <label for="filtro-escenario">Escenario</label>
+        <select
+          id="filtro-escenario"
+          [value]="filtroEscenario()"
+          (change)="filtroEscenario.set($any($event.target).value)"
+        >
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let esc of filtroEscenariosList()" [value]="esc.id">
+            {{ esc.nombre }}
+          </option>
+        </select>
+      </div>
+      <div class="filtro-actions">
+        <button type="button" class="btn-buscar" (click)="buscarConFiltros()">
+          Buscar
+        </button>
+              <button type="button" class="btn-limpiar" *ngIf="modoFiltro()" (click)="limpiarFiltros()">
+                Limpiar filtros
+              </button>
+      </div>
+    </div>
+      <div class="modo-filtro" *ngIf="modoFiltro()">
+        <p class="filtro-activo">Mostrando resultados filtrados</p>
+      </div>
   </header>
 
   <div class="listas" *ngIf="escenarios.length > 0">

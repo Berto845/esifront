@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -16,11 +16,27 @@ export class EspectaculoService {
     return this.http.get(`http://localhost:8080/busqueda/getEspectaculos/${escenario.id}`);
   }
 
+  buscarEspectaculosPorArtista(artista: string) {
+    let params = new HttpParams();
+    if (artista.trim()) {
+      params = params.set('artista', artista.trim());
+    }
+    return this.http.get("http://localhost:8080/busqueda/getEspectaculos", { params });
+  }
+
+  buscarEspectaculosPorFecha(fecha: string) {
+    let params = new HttpParams();
+    if (fecha.trim()) {
+      params = params.set('fecha', fecha.trim());
+    }
+    return this.http.get("http://localhost:8080/busqueda/getEspectaculosPorFecha", { params });
+  }
+
   getNumeroEntradas(espectaculo: any) {
     return this.http.get(`http://localhost:8080/busqueda/getEntradas?espectaculoId=${espectaculo.id}`);
   }
 
-    getEntradasLibres(espectaculo: any) {
+  getEntradasLibres(espectaculo: any) {
     return this.http.get(`http://localhost:8080/busqueda/getEntradasLibres?espectaculoId=${espectaculo.id}`);
   }
 

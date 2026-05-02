@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { EspectaculoService } from '../../services/espectaculo-service';
 import { CommonModule } from '@angular/common';
@@ -10,9 +10,16 @@ import { CommonModule } from '@angular/common';
   templateUrl: './espectaculo-component.html',
   styleUrl: './espectaculo-component.css',
 })
-export class EspectaculoComponent {
+export class EspectaculoComponent implements OnInit {
   escenarios: any[] = [];
   private entradasConOperacionPendiente = new Set<number>();
+
+  // Filtros
+  readonly filtroArtista = signal('');
+  readonly filtroFecha = signal('');
+  readonly filtroEscenario = signal('');
+  readonly filtroEscenariosList = signal<any[]>([]);
+  readonly modoFiltro = signal(false); // false = mostrar todos, true = mostrar filtrados
 
   constructor(
     private espectaculoService: EspectaculoService,
@@ -20,6 +27,127 @@ export class EspectaculoComponent {
     private ngZone: NgZone,
     private router: Router
   ) { }
+
+  ngOnInit(): void {
+    this.cargarEscenariosParaFiltro();
+  }
+
+  cargarEscenariosParaFiltro(): void {
+    this.espectaculoService.getEscenarios().subscribe({
+      next: (response: any) => {
+        this.filtroEscenariosList.set(response ?? []);
+      },
+      error: (error) => {
+        console.error('ERROR cargando escenarios', error);
+      }
+    });
+  }
+
+  limpiarFiltros(): void {
+    this.filtroArtista.set('');
+    this.filtroFecha.set('');
+    this.filtroEscenario.set('');
+    this.modoFiltro.set(false);
+    this.escenarios = [];
+    this.cdr.detectChanges();
+  }
+
+  buscarConFiltros(): void {
+    const artista = this.filtroArtista().trim();
+    const fecha = this.filtroFecha().trim();
+    const escenarioId = this.filtroEscenario().trim();
+
+    // Si no hay filtros, mostrar todos los escenarios
+    if (!artista && !fecha && !escenarioId) {
+      this.modoFiltro.set(false);
+      this.getEscenarios();
+      return;
+    }
+
+    this.modoFiltro.set(true);
+    const escenariosFiltrados: any[] = [];
+
+    // Si hay escenario seleccionado, buscar por escenario
+    if (escenarioId) {
+      this.espectaculoService.getEspectaculos({ id: Number(escenarioId) }).subscribe({
+        next: (response: any) => {
+          this.ngZone.run(() => {
+            const escenarioObj = this.filtroEscenariosList().find(e => e.id === Number(escenarioId));
+            escenariosFiltrados.push({
+              ...escenarioObj,
+              espectaculos: response ?? [],
+              mostrarEspectaculos: true
+            });
+
+            this.aplicarFiltrosLocales(escenariosFiltrados, artista, fecha);
+            this.escenarios = escenariosFiltrados;
+            this.cdr.detectChanges();
+          });
+        },
+        error: (error: any) => console.error('ERROR buscando por escenario', error)
+      });
+    } 
+    // Si hay artista, buscar por artista
+    else if (artista) {
+      this.espectaculoService.buscarEspectaculosPorArtista(artista).subscribe({
+        next: (response: any) => {
+          this.ngZone.run(() => {
+            this.agruparEspectaculosPorEscenario(response ?? [], escenariosFiltrados);
+            this.aplicarFiltrosLocales(escenariosFiltrados, artista, fecha);
+            this.escenarios = escenariosFiltrados;
+            this.cdr.detectChanges();
+          });
+        },
+        error: (error: any) => console.error('ERROR buscando por artista', error)
+      });
+    }
+    // Si hay fecha, buscar por fecha
+    else if (fecha) {
+      this.espectaculoService.buscarEspectaculosPorFecha(fecha).subscribe({
+        next: (response: any) => {
+          this.ngZone.run(() => {
+            this.agruparEspectaculosPorEscenario(response ?? [], escenariosFiltrados);
+            this.aplicarFiltrosLocales(escenariosFiltrados, artista, fecha);
+            this.escenarios = escenariosFiltrados;
+            this.cdr.detectChanges();
+          });
+        },
+        error: (error: any) => console.error('ERROR buscando por fecha', error)
+      });
+    }
+  }
+
+  private agruparEspectaculosPorEscenario(espectaculos: any[], resultado: any[]): void {
+    const mapa = new Map<number, any>();
+
+    espectaculos.forEach(esp => {
+      const escenarioId = esp.escenarioId || 1;
+      if (!mapa.has(escenarioId)) {
+        const escenarioObj = this.filtroEscenariosList().find(e => e.id === escenarioId);
+        mapa.set(escenarioId, {
+          ...escenarioObj,
+          id: escenarioId,
+          espectaculos: [],
+          mostrarEspectaculos: true
+        });
+      }
+      mapa.get(escenarioId)!.espectaculos.push(esp);
+    });
+
+    resultado.push(...Array.from(mapa.values()));
+  }
+
+  private aplicarFiltrosLocales(escenarios: any[], artista: string, fecha: string): void {
+    escenarios.forEach(escenario => {
+      if (Array.isArray(escenario.espectaculos)) {
+        escenario.espectaculos = escenario.espectaculos.filter((esp: any) => {
+          const coincideArtista = !artista || esp.artista.toLowerCase().includes(artista.toLowerCase());
+          const coincideFecha = !fecha || esp.fecha.startsWith(fecha);
+          return coincideArtista && coincideFecha;
+        });
+      }
+    });
+  }
 
   irAPagar(): void {
     this.router.navigate(['/comprar']);
