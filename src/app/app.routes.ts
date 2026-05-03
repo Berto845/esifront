@@ -7,6 +7,8 @@ import { LoginComponent } from './components/login-component/login-component';
 import { LogoutComponent } from './components/logout-component/logout-component';
 import { RegisterComponent } from './components/register-component/register-component';
 import { VerEntradasComponent } from './components/ver-entradas-component/ver-entradas-component';
+import { RecuperarPasswordComponent } from './components/recuperar-password-component/recuperar-password.component';
+import { ResetPasswordComponent } from './components/reset-password-component/reset-password.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -18,4 +20,7 @@ export const routes: Routes = [
     {path: "mi-taquilla", component: VerEntradasComponent, canActivate: [authGuard]},
     {path: "login", component: LoginComponent},
     {path: "register", component: RegisterComponent},
+    {path: "recuperar-password", component: RecuperarPasswordComponent},
+    {path: "recuperar-password/:token", component: ResetPasswordComponent},
+    {path: "**", redirectTo: ""}
 ];
