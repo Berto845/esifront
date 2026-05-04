@@ -38,7 +38,7 @@ export class ComprarComponent implements OnInit {
     // Inicializar Stripe con la public key
     //Public-key ALberto:pk_test_51T58SrF5OGmeXtm1GIEK4tCMJWPKEInlLGm5O7jLElKwk8KAfmxMpWdYutJAnPG9hvMUsUN6rsnl2UsTfhpgs7AG00f6fWN2tr
     //Public-key Javi:pk_test_51RaIgO2LOA8q9cPGirYeXV058sFMJN9OFV67FgRfbs496IxJyJMRkB9nL3XaAD9xBI3xPWebTJ88U4jMyLnK2oqj00B6ovDuvz
-    this.stripe = await loadStripe('pk_test_51T58SrF5OGmeXtm1GIEK4tCMJWPKEInlLGm5O7jLElKwk8KAfmxMpWdYutJAnPG9hvMUsUN6rsnl2UsTfhpgs7AG00f6fWN2tr');
+    this.stripe = await loadStripe('pk_test_51RaIgO2LOA8q9cPGirYeXV058sFMJN9OFV67FgRfbs496IxJyJMRkB9nL3XaAD9xBI3xPWebTJ88U4jMyLnK2oqj00B6ovDuvz');
     
     if (this.stripe) {
       // Crear elementos de Stripe

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AuthCookieService } from './auth-cookie.service';
 
@@ -12,14 +12,21 @@ export class ComprarService {
   private authCookieService = inject(AuthCookieService);
   private baseUrl = 'http://localhost:8080/pagar';
 
+  private getCsrfToken(): string {
+    return document.cookie
+      .split('; ')
+      .find(row => row.startsWith('XSRF-TOKEN='))
+      ?.split('=')[1] ?? '';
+  }
+
+  private csrfHeaders(): HttpHeaders {
+    return new HttpHeaders({ 'X-XSRF-TOKEN': this.getCsrfToken() });
+  }
+
   async prepararPago(centimos: number, idReserva: number): Promise<string> {
     const sessionData = this.authCookieService.getUserSession();
-    const body: any = {
-      centimos,
-      idReserva
-    };
+    const body: any = { centimos, idReserva };
 
-    // Incluir datos de sesión si están disponibles
     if (sessionData) {
       body.token = sessionData.token;
       body.userId = sessionData.userId;
@@ -29,7 +36,8 @@ export class ComprarService {
     return firstValueFrom(
       this.http.post<string>(`${this.baseUrl}/prepararPago`, body, {
         responseType: 'text' as 'json',
-        withCredentials: true
+        withCredentials: true,
+        headers: this.csrfHeaders()  // ← añadido
       })
     );
   }
@@ -38,7 +46,6 @@ export class ComprarService {
     const sessionData = this.authCookieService.getUserSession();
     const body: any = email?.trim() ? { email: email.trim() } : {};
 
-    // Incluir datos de sesión si están disponibles
     if (sessionData) {
       body.token = sessionData.token;
       body.userId = sessionData.userId;
@@ -49,13 +56,11 @@ export class ComprarService {
       this.http.post<string>(`${this.baseUrl}/confirmar`, body, {
         responseType: 'text' as 'json',
         withCredentials: true,
+        headers: this.csrfHeaders()  // ← añadido
       })
     );
   }
 
-  /**
-   * Guarda la sesión del usuario en el backend
-   */
   async saveUserSession(): Promise<void> {
     const sessionData = this.authCookieService.getUserSession();
     
@@ -67,14 +72,9 @@ export class ComprarService {
     return firstValueFrom(
       this.http.post<void>(
         'http://localhost:8081/users/savesession',
-        {
-          token: sessionData.token,
-          userId: sessionData.userId,
-          email: sessionData.email
-        },
-        {
-          withCredentials: true,
-        }
+        { token: sessionData.token, userId: sessionData.userId, email: sessionData.email },
+        { withCredentials: true }
+        // ← este va a :8081, servidor diferente, no necesita el CSRF de Spring
       )
     );
   }
