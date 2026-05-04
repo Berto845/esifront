@@ -16,8 +16,13 @@
 
 			<label class="field">
 				<span>Contraseña</span>
-				<input #password type="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
-			</label>
+			<div class="password-input-wrapper">
+				<input #password [type]="showPassword() ? 'text' : 'password'" name="password" autocomplete="current-password" placeholder="••••••••" required />
+				<button type="button" class="password-toggle" (click)="toggleShowPassword()" aria-label="Mostrar contraseña">
+					<img [src]="showPassword() ? '/icons/visibility_off.svg' : '/icons/visibility.svg'" alt="mostrar" />
+				</button>
+			</div>
+		</label>
 
 			<div class="login-card__options">
 				<a routerLink="/recuperar-password" class="login-card__link">He olvidado mi contraseña</a>

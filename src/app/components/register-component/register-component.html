@@ -24,14 +24,19 @@
 
 			<label class="field">
 				<span>Contraseña *</span>
-				<input 
-					#password
-					type="password" 
-					name="password" 
-					autocomplete="new-password" 
-					placeholder="••••••••" 
-					(input)="checkPasswordStrength($event)"
-					required />
+			<div class="password-input-wrapper">
+					<input 
+						#password
+						[type]="showPassword() ? 'text' : 'password'"
+						name="password" 
+						autocomplete="new-password" 
+						placeholder="••••••••" 
+						(input)="checkPasswordStrength($event)"
+						required />
+					<button type="button" class="password-toggle" (click)="showPassword.set(!showPassword())" aria-label="Mostrar contraseña">
+						<img [src]="showPassword() ? '/icons/visibility_off.svg' : '/icons/visibility.svg'" alt="mostrar" />
+					</button>
+				</div>
 				<div class="password-strength" [class]="'strength-' + passwordStrength()">
 					<div class="strength-bar"></div>
 					<span class="strength-text">{{ strengthText() }}</span>
@@ -42,7 +47,7 @@
 				<span>Confirmar contraseña *</span>
 				<input 
 					#confirmPassword
-					type="password" 
+					[type]="showPassword() ? 'text' : 'password'"
 					name="confirm-password" 
 					autocomplete="new-password" 
 					placeholder="••••••••" 

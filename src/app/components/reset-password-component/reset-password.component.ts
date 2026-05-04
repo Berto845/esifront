@@ -18,6 +18,7 @@ export class ResetPasswordComponent implements OnInit {
     pwd2: string = '';
     message: string = '';
     errorMsg: string = '';
+    showPassword: boolean = false;
 
     constructor(
         private route: ActivatedRoute,
@@ -54,5 +55,9 @@ export class ResetPasswordComponent implements OnInit {
                 this.errorMsg = err.error?.message || 'Error al restablecer la contraseña. El token puede haber expirado.';
             }
         });
+    }
+
+    toggleShowPassword() {
+        this.showPassword = !this.showPassword;
     }
 }

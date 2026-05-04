@@ -12,6 +12,7 @@ export class RegisterComponent {
   passwordStrength = signal<'weak' | 'medium' | 'strong'>('weak');
   strengthText = signal('Débil');
   passwordMismatch = signal(false);
+  showPassword = signal(false);
   passwordMatchText = signal('');
   confirmPasswordTouched = signal(false);
   registerError = signal('');

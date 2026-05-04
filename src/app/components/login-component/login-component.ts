@@ -13,6 +13,7 @@ import { ComprarService } from '../../services/comprar-service';
 })
 export class LoginComponent {
   errorMessage = signal<string | null>(null);
+  showPassword = signal(false);
   private failedAttempts = 0;
   private returnUrl: string = '/';
 
@@ -64,6 +65,10 @@ export class LoginComponent {
         this.handleFailedLogin();
       }
     });
+  }
+
+  toggleShowPassword(): void {
+    this.showPassword.set(!this.showPassword());
   }
 
   private handleFailedLogin(): void {
