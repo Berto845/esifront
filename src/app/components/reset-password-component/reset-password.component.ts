@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,6 +18,14 @@ export class ResetPasswordComponent implements OnInit {
     pwd2: string = '';
     message: string = '';
     errorMsg: string = '';
+    // Password strength / match state
+    passwordStrength = signal<'weak' | 'medium' | 'strong'>('weak');
+    strengthText = signal('Débil');
+    passwordMismatch = signal(false);
+    passwordMatchText = signal('');
+    confirmPasswordTouched = signal(false);
+    private currentPassword = '';
+    private currentConfirmPassword = '';
     showPassword: boolean = false;
 
     constructor(
@@ -59,5 +67,66 @@ export class ResetPasswordComponent implements OnInit {
 
     toggleShowPassword() {
         this.showPassword = !this.showPassword;
+    }
+
+    checkPasswordStrength(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        this.pwd1 = input.value;
+        this.currentPassword = this.pwd1;
+        this.updatePasswordValidation();
+    }
+
+    checkPasswordMatch(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        this.pwd2 = input.value;
+        this.currentConfirmPassword = this.pwd2;
+        this.confirmPasswordTouched.set(true);
+        this.updatePasswordMatch();
+    }
+
+    private updatePasswordValidation(): void {
+        const password = this.currentPassword;
+        const strength = this.validatePasswordStrength(password);
+        this.passwordStrength.set(strength);
+
+        if (strength === 'strong') {
+            this.strengthText.set('Fuerte');
+        } else if (strength === 'medium') {
+            this.strengthText.set('Media');
+        } else {
+            this.strengthText.set('Débil');
+        }
+
+        this.updatePasswordMatch();
+    }
+
+    private updatePasswordMatch(): void {
+        if (!this.confirmPasswordTouched()) return;
+
+        if (this.currentPassword !== this.currentConfirmPassword) {
+            this.passwordMismatch.set(true);
+            this.passwordMatchText.set('Las contraseñas no coinciden');
+        } else {
+            this.passwordMismatch.set(false);
+            this.passwordMatchText.set('Las contraseñas coinciden');
+        }
+    }
+
+    private validatePasswordStrength(password: string): 'weak' | 'medium' | 'strong' {
+        if (!password) return 'weak';
+
+        const hasMinLength = password.length >= 8;
+        const hasUppercase = /[A-Z]/.test(password);
+        const hasLowercase = /[a-z]/.test(password);
+        const hasNumbers = /[0-9]/.test(password);
+        const hasSymbols = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+
+        const checks = [hasMinLength, hasUppercase, hasLowercase, hasNumbers, hasSymbols].filter(
+            (check) => check
+        ).length;
+
+        if (checks === 5) return 'strong';
+        if (checks >= 3) return 'medium';
+        return 'weak';
     }
 }
