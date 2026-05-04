@@ -56,15 +56,8 @@ export class LoginComponent {
         this.failedAttempts = 0;
         this.errorMessage.set(null);
 
-        // Guardar la sesión en el backend
-        this.comprarService.saveUserSession().then(() => {
-          // Navegar a la URL de retorno o a inicio
-          this.router.navigateByUrl(this.returnUrl);
-        }).catch((error) => {
-          console.error('Error guardando sesión en backend:', error);
-          // Aún así navegar, pero registrar el error
-          this.router.navigateByUrl(this.returnUrl);
-        });
+        // Navegar a la URL de retorno o a inicio
+        this.router.navigateByUrl(this.returnUrl);
       },
       error: (err) => {
         console.error('Login failed', err);

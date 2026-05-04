@@ -55,14 +55,12 @@ export class AuthCookieService {
     const email = this.getCookie(this.EMAIL_KEY);
 
     if (token && userId && email) {
-      if (this.isTokenValid(token)) {
+      if (this.isAuthenticated()) {
         return {
           token,
           userId: parseInt(userId, 10),
           email,
         };
-      } else {
-        this.clearUserSession(); // Invalid token, remove all cookies
       }
     }
     return null;
@@ -153,41 +151,14 @@ export class AuthCookieService {
     const email = this.getCookie(this.EMAIL_KEY);
     
     if (token && userId && email) {
-      if (this.isTokenValid(token)) {
-        try {
-          await firstValueFrom(this.http.post('http://localhost:8081/users/validate-token', { token }));
-          return true;
-        } catch (e) {
-          this.clearUserSession();
-          return false;
-        }
-      } else {
+      try {
+        await firstValueFrom(this.http.post('http://localhost:8081/users/validate-token', { token }));
+        return true;
+      } catch (e) {
         this.clearUserSession(); // Invalid token, remove all cookies
         return false;
       }
     }
     return false;
-  }
-
-  /**
-   * Comprueba si un JWT es válido basado en su tiempo de expiración (exp)
-   */
-  private isTokenValid(token: string): boolean {
-    try {
-      const parts = token.split('.');
-      if (parts.length !== 3) return false;
-
-      // Reemplaza los caracteres específicos de base64url 
-      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-      const payload = JSON.parse(atob(base64));
-      
-      if (payload.exp) {
-        const currentTime = Math.floor(Date.now() / 1000);
-        return payload.exp > currentTime;
-      }
-      return true;
-    } catch (e) {
-      return false;
-    }
   }
 }
