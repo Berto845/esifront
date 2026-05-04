@@ -5,6 +5,7 @@ import { EspectaculoComponent } from './components/espectaculo-component/especta
 import { InicioComponent } from './components/inicio-component/inicio-component';
 import { LoginComponent } from './components/login-component/login-component';
 import { LogoutComponent } from './components/logout-component/logout-component';
+import { HistorialPagosComponent } from './components/historial-pagos-component/historial-pagos-component';
 import { RegisterComponent } from './components/register-component/register-component';
 import { VerEntradasComponent } from './components/ver-entradas-component/ver-entradas-component';
 import { RecuperarPasswordComponent } from './components/recuperar-password-component/recuperar-password.component';
@@ -18,6 +19,7 @@ export const routes: Routes = [
     {path: "cancelar-cuenta", component: CancelarCuentaComponent, canActivate: [authGuard]},
     {path: "logout", component: LogoutComponent, canActivate: [authGuard]},
     {path: "mi-taquilla", component: VerEntradasComponent, canActivate: [authGuard]},
+    {path: "ver-pagos", component: HistorialPagosComponent, canActivate: [authGuard]},
     {path: "login", component: LoginComponent},
     {path: "register", component: RegisterComponent},
     {path: "recuperar-password", component: RecuperarPasswordComponent},

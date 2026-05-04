@@ -1,0 +1,47 @@
+<div class="pagos-container">
+	<h2 class="pagos-title">Historial de Pagos</h2>
+
+	<div *ngIf="isLoading()" class="pagos-loading">
+		<p>Cargando tus pagos...</p>
+	</div>
+
+	<div *ngIf="error()" class="pagos-error">
+		<p>{{ error() }}</p>
+	</div>
+
+	<div *ngIf="!isLoading() && !error() && pagos().length === 0" class="pagos-empty">
+		<p>No has realizado ningún pago todavía.</p>
+	</div>
+
+	<div *ngIf="!isLoading() && !error() && pagos().length > 0" class="pagos-list">
+		<article *ngFor="let pago of pagos()" class="pago-card">
+			<header class="pago-card__header">
+				<h3 class="pago-card__title">Pago #{{ pago.id }}</h3>
+				<span class="pago-card__price">{{ formatearPrecio(pago.costo) }} €</span>
+			</header>
+
+			<dl class="pago-card__details">
+				<div class="detail-row">
+					<dt>Fecha del pago</dt>
+					<dd>{{ formatearFecha(pago.fechaPago) }}</dd>
+				</div>
+				<div class="detail-row">
+					<dt>Entrada</dt>
+					<dd>#{{ pago.idEntrada }}</dd>
+				</div>
+				<div class="detail-row">
+					<dt>Artista</dt>
+					<dd>{{ pago.artista }}</dd>
+				</div>
+				<div class="detail-row">
+					<dt>Fecha del espectáculo</dt>
+					<dd>{{ formatearFecha(pago.fechaEspectaculo) }}</dd>
+				</div>
+				<div class="detail-row">
+					<dt>Escenario</dt>
+					<dd>{{ pago.escenarioNombre }}</dd>
+				</div>
+			</dl>
+		</article>
+	</div>
+</div>
