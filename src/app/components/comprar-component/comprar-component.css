@@ -59,6 +59,23 @@
   border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
+.contact-block__content {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.contact-block__label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.contact-block__text {
+  margin: 0;
+  color: #475569;
+  line-height: 1.5;
+}
+
 .stripe-card-element,
 .email-input {
   width: 100%;

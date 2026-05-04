@@ -1,6 +1,6 @@
 <div class="payment-container">
   <h2>Completar Pago</h2>
-  <p class="payment-subtitle">Revisa los datos y deja un correo de contacto para recibir el PDF de tus entradas.</p>
+  <p class="payment-subtitle">Revisa los datos del pago y completa la compra. Las entradas se enviarán al correo de tu cuenta.</p>
   
   <div class="payment-details">
     <p>Importe: {{ centimos / 100 | currency:'EUR' }}</p>
@@ -13,19 +13,7 @@
     <div id="card-element" class="stripe-card-element"></div>
   </div>
 
-  <div class="form-group contact-block">
-    <label for="correo-destino">Correo para enviar el PDF</label>
-    <input
-      id="correo-destino"
-      type="email"
-      name="correoDestino"
-      autocomplete="email"
-      [(ngModel)]="correoDestino"
-      placeholder="tu-correo@ejemplo.com"
-      class="email-input"
-    />
 
-  </div>
 
   <!-- Mensajes -->
   <div *ngIf="errorMessage" class="error-message">

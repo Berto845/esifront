@@ -31,7 +31,6 @@ export class ComprarComponent implements OnInit {
   // Datos del pago
   centimos: number = 0; // recibirlo desde la reserva
   idReserva: number = 0; // recibirlo desde la reserva
-  correoDestino = '';
 
   async ngOnInit() {
     this.centimos = await this.comprarService.getPrecio();
@@ -96,7 +95,7 @@ export class ComprarComponent implements OnInit {
         this.errorMessage = error.message || 'Error al procesar el pago';
       } else if (paymentIntent?.status === 'succeeded') {
         // 3. Confirmar el pago en el backend
-        await this.comprarService.confirmarPago(this.correoDestino);
+        await this.comprarService.confirmarPago();
         this.successMessage = '¡Pago completado con éxito!';
         this.cdr.detectChanges();
         setTimeout(() => this.router.navigate(['/']), 1500);
