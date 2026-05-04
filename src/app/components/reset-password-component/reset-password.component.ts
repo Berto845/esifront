@@ -3,12 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RecuperarPasswordService } from '../../services/recuperar-password.service';
+import { AuthCookieService } from '../../services/auth-cookie.service';
 
 @Component({
     selector: 'app-reset-password',
     standalone: true,
     imports: [CommonModule, FormsModule],
-    templateUrl: './reset-password.component.html'
+    templateUrl: './reset-password.component.html',
+    styleUrl: './reset-password.component.css'
 })
 export class ResetPasswordComponent implements OnInit {
     token: string = '';
@@ -20,7 +22,8 @@ export class ResetPasswordComponent implements OnInit {
     constructor(
         private route: ActivatedRoute,
         private router: Router,
-        private recuperarPasswordService: RecuperarPasswordService
+        private recuperarPasswordService: RecuperarPasswordService,
+        private authCookieService: AuthCookieService
     ) {}
 
     ngOnInit() {
@@ -44,7 +47,8 @@ export class ResetPasswordComponent implements OnInit {
         this.recuperarPasswordService.resetPassword(this.token, this.pwd1, this.pwd2).subscribe({
             next: () => {
                 this.message = 'Contraseña cambiada exitosamente. Redirigiendo al login...';
-                setTimeout(() => this.router.navigate(['/login']), 3000);
+                this.authCookieService.clearUserSession();
+                setTimeout(() => this.router.navigate(['/login']), 6000);
             },
             error: (err) => {
                 this.errorMsg = err.error?.message || 'Error al restablecer la contraseña. El token puede haber expirado.';

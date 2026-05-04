@@ -8,7 +8,8 @@ import { RecuperarPasswordService } from '../../services/recuperar-password.serv
     selector: 'app-recuperar-password',
     standalone: true,
     imports: [CommonModule, FormsModule, RouterLink],
-    templateUrl: './recuperar-password.component.html'
+    templateUrl: './recuperar-password.component.html',
+    styleUrl: './recuperar-password.component.css'
 })
 export class RecuperarPasswordComponent {
     email: string = '';
@@ -22,13 +23,13 @@ export class RecuperarPasswordComponent {
             return;
         }
 
-        // Send request regardless, to avoid user enumeration
+        // Send request
         this.recuperarPasswordService.requestPasswordReset(this.email).subscribe({
             next: () => {
-                this.message = 'Si el correo está registrado, recibirás un enlace de recuperación en breve.';
+                this.message = 'Se ha enviado un enlace de recuperación a tu correo.';
             },
             error: () => {
-                this.message = 'Si el correo está registrado, recibirás un enlace de recuperación en breve.';
+                this.message = 'Se ha enviado un enlace de recuperación a tu correo.';
             }
         });
     }
