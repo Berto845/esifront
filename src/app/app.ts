@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, HostListener } from '@angular/core';
+import { Component, computed, inject, signal, HostListener, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthCookieService } from './services/auth-cookie.service';
 
@@ -8,10 +8,15 @@ import { AuthCookieService } from './services/auth-cookie.service';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
+export class App implements OnInit {
   private readonly authCookieService = inject(AuthCookieService);
+  // Al cambiar checkAuthenticated() a asíncrono en la inicialización, la app se basa en el signal
   protected readonly isLoggedIn = computed(() => this.authCookieService.isAuthenticated());
   protected readonly isAccountMenuOpen = signal(false);
+
+  ngOnInit() {
+    // La valización ya se hace durante el init del AuthCookieService
+  }
 
   toggleAccountMenu(): void {
     this.isAccountMenuOpen.update((isOpen) => !isOpen);
