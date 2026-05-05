@@ -25,7 +25,6 @@ export class RegisterService {
         pwd2: payload.password
       },
       {
-        withCredentials: true,
         responseType: 'text',
       }
     );

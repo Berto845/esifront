@@ -23,8 +23,7 @@ export class LogoutService {
         token: session.token,
         userId: session.userId,
         email: session.email,
-      },
-      withCredentials: true,
+      }
     });
   }
 }

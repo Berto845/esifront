@@ -15,8 +15,7 @@ export class CancelarCuentaService {
 
   cancelarCuenta(payload: CancelarCuentaPayload): Observable<void> {
     return this.http.delete<void>('http://localhost:8081/users/cancelar-cuenta', {
-      body: payload,
-      withCredentials: true,
+      body: payload
     });
   }
 }

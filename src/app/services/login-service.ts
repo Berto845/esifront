@@ -16,8 +16,6 @@ export class LoginService {
   constructor(private http: HttpClient) { }
 
   login(email: string, password: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>("http://localhost:8081/users/login", { email, pwd: password }, {
-      withCredentials: true,
-    });
+    return this.http.post<LoginResponse>("http://localhost:8081/users/login", { email, pwd: password });
   }
 }

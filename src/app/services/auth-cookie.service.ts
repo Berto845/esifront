@@ -20,17 +20,21 @@ export class AuthCookieService {
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
   private isAuthenticatedSignal = signal(false);
+  private initializationPromise: Promise<void>;
   private readonly http = inject(HttpClient);
 
   constructor() {
-    this.initializeAuth();
+    this.initializationPromise = this.initializeAuth();
   }
 
-  private async initializeAuth() {
+  private async initializeAuth(): Promise<void> {
     if (this.isBrowser) {
-      const isValid = await this.checkAuthenticated();
-      this.isAuthenticatedSignal.set(isValid);
+      this.isAuthenticatedSignal.set(this.hasStoredSession());
     }
+  }
+
+  async waitForInitialization(): Promise<void> {
+    await this.initializationPromise;
   }
 
   /**
@@ -55,15 +59,23 @@ export class AuthCookieService {
     const email = this.getCookie(this.EMAIL_KEY);
 
     if (token && userId && email) {
-      if (this.isAuthenticated()) {
-        return {
-          token,
-          userId: parseInt(userId, 10),
-          email,
-        };
-      }
+      return {
+        token,
+        userId: parseInt(userId, 10),
+        email,
+      };
     }
     return null;
+  }
+
+  private hasStoredSession(): boolean {
+    if (!this.isBrowser) return false;
+
+    return Boolean(
+      this.getCookie(this.TOKEN_KEY) &&
+      this.getCookie(this.USER_ID_KEY) &&
+      this.getCookie(this.EMAIL_KEY)
+    );
   }
 
   /**

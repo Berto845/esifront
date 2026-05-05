@@ -1,23 +1,13 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { AuthCookieService } from './auth-cookie.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EspectaculoService {
-
-  constructor(private http: HttpClient) { }
-
-  private getCsrfToken(): string {
-    return document.cookie
-      .split('; ')
-      .find(row => row.startsWith('XSRF-TOKEN='))
-      ?.split('=')[1] ?? '';
-  }
-
-  private csrfHeaders(): HttpHeaders {
-    return new HttpHeaders({ 'X-XSRF-TOKEN': this.getCsrfToken() });
-  }
+  private http = inject(HttpClient);
+  private authCookieService = inject(AuthCookieService);
 
   getEscenarios() {
     return this.http.get("http://localhost:8080/busqueda/getEscenarios");
@@ -52,18 +42,18 @@ export class EspectaculoService {
   }
 
   reservarEntrada(entradaId: number) {
+    const token = this.authCookieService.getToken();
     return this.http.put<number>(
-      `http://localhost:8080/reservas/reservar?idEntrada=${entradaId}`,
-      {},
-      { withCredentials: true, headers: this.csrfHeaders() }
+      `http://localhost:8080/reservas/reservar?idEntrada=${entradaId}&token=${encodeURIComponent(token ?? '')}`,
+      {}
     );
   }
 
   desreservarEntrada(entradaId: number) {
+    const token = this.authCookieService.getToken();
     return this.http.put<number>(
-      `http://localhost:8080/reservas/desreservar?idEntrada=${entradaId}`,
-      {},
-      { withCredentials: true, headers: this.csrfHeaders() }
+      `http://localhost:8080/reservas/desreservar?idEntrada=${entradaId}&token=${encodeURIComponent(token ?? '')}`,
+      {}
     );
   }
 

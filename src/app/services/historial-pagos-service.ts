@@ -21,8 +21,6 @@ export class HistorialPagosService {
   constructor(private http: HttpClient) {}
 
   getPagosUsuario(userId: number): Observable<PagoHistorial[]> {
-    return this.http.get<PagoHistorial[]>(`${this.apiUrl}/getMisPagos?userId=${userId}`, {
-      withCredentials: true,
-    });
+    return this.http.get<PagoHistorial[]>(`${this.apiUrl}/getMisPagos?userId=${userId}`);
   }
 }

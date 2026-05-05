@@ -19,8 +19,6 @@ export class VerEntradasService {
   constructor(private http: HttpClient) {}
 
   getEntradasUsuario(userId: number): Observable<Entrada[]> {
-    return this.http.get<Entrada[]>(`${this.apiUrl}/getMisEntradas?userId=${userId}`, {
-      withCredentials: true,
-    });
+    return this.http.get<Entrada[]>(`${this.apiUrl}/getMisEntradas?userId=${userId}`);
   }
 }
