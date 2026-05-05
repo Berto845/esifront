@@ -14,8 +14,12 @@ export class App implements OnInit {
   protected readonly isLoggedIn = computed(() => this.authCookieService.isAuthenticated());
   protected readonly isAccountMenuOpen = signal(false);
 
-  ngOnInit() {
-    // La valización ya se hace durante el init del AuthCookieService
+  ngOnInit(): void {
+    void this.authCookieService.checkAuthenticated().then((isLoggedIn) => {
+      if (!isLoggedIn) {
+        this.closeAccountMenu();
+      }
+    });
   }
 
   toggleAccountMenu(): void {

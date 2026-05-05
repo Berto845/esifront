@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export interface CancelarCuentaPayload {
+  token: string;
   userId: number;
   email: string;
 }

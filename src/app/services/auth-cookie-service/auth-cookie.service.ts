@@ -23,10 +23,8 @@ export class AuthCookieService {
   private readonly http = inject(HttpClient);
 
   constructor() {
-    // Inicialización síncrona: leer cookies al arrancar
-    if (this.isBrowser) {
-      this.isAuthenticatedSignal.set(this.hasStoredSession());
-    }
+    // La autenticación real se confirma contra el backend al arrancar.
+    this.isAuthenticatedSignal.set(false);
   }
 
   saveUserSession(session: UserSession): void {
@@ -92,19 +90,21 @@ export class AuthCookieService {
     const userId = this.getCookie(this.USER_ID_KEY);
     const email = this.getCookie(this.EMAIL_KEY);
 
-    if (token && userId && email) {
-      try {
-        await firstValueFrom(
-          this.http.post('http://localhost:8081/users/validate-token', { token })
-        );
-        this.isAuthenticatedSignal.set(true);
-        return true;
-      } catch (e) {
-        this.clearUserSession();
-        return false;
-      }
+    if (!token || !userId || !email) {
+      this.clearUserSession();
+      return false;
     }
-    return false;
+
+    try {
+      await firstValueFrom(
+        this.http.post('http://localhost:8081/users/validate-token', { token })
+      );
+      this.isAuthenticatedSignal.set(true);
+      return true;
+    } catch (e) {
+      this.clearUserSession();
+      return false;
+    }
   }
 
   private setCookie(name: string, value: string, days: number): void {

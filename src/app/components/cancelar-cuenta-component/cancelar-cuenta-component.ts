@@ -34,6 +34,7 @@ export class CancelarCuentaComponent {
     this.statusMessage.set('');
 
     this.cancelarCuentaService.cancelarCuenta({
+      token: session.token,
       userId: session.userId,
       email: session.email,
     }).subscribe({
