@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
-import { provideHttpClient, withXsrfConfiguration } from '@angular/common/http';  // ← añadir withXsrfConfiguration
+import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -11,9 +11,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
     provideHttpClient(
+      withFetch(),
       withXsrfConfiguration({
-        cookieName: 'XSRF-TOKEN',    // cookie que envía Spring
-        headerName: 'X-XSRF-TOKEN'  // header que valida Spring
+        cookieName: 'XSRF-TOKEN',
+        headerName: 'X-XSRF-TOKEN'
       })
     )
   ]
