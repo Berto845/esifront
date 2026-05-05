@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { AuthCookieService } from './auth-cookie.service';
+import { AuthCookieService } from '../auth-cookie-service/auth-cookie.service';
 
 @Injectable({
   providedIn: 'root',

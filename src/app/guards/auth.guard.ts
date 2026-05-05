@@ -1,5 +1,5 @@
 import { CanActivateFn, Router, UrlTree } from '@angular/router';
-import { AuthCookieService } from '../services/auth-cookie.service';
+import { AuthCookieService } from '../services/auth-cookie-service/auth-cookie.service';
 import { inject } from '@angular/core';
 
 export const authGuard: CanActivateFn = async (route, state): Promise<boolean | UrlTree> => {

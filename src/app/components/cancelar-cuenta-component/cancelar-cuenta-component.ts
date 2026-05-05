@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthCookieService } from '../../services/auth-cookie.service';
-import { CancelarCuentaService } from '../../services/cancelar-cuenta-service';
+import { AuthCookieService } from '../../services/auth-cookie-service/auth-cookie.service';
+import { CancelarCuentaService } from '../../services/cancelar-cuenta-service/cancelar-cuenta-service';
 
 @Component({
   selector: 'app-cancelar-cuenta-component',

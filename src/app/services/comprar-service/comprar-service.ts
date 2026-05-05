@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { AuthCookieService } from './auth-cookie.service';
+import { AuthCookieService } from '../auth-cookie-service/auth-cookie.service';
 
 @Injectable({
   providedIn: 'root',

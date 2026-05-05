@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
-import { LoginService } from '../../services/login-service';
-import { AuthCookieService } from '../../services/auth-cookie.service';
-import { ComprarService } from '../../services/comprar-service';
+import { LoginService } from '../../services/login-service/login-service';
+import { AuthCookieService } from '../../services/auth-cookie-service/auth-cookie.service';
+import { ComprarService } from '../../services/comprar-service/comprar-service';
 
 @Component({
   selector: 'app-login-component',

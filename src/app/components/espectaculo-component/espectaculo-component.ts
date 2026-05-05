@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, NgZone, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { EspectaculoService } from '../../services/espectaculo-service';
+import { EspectaculoService } from '../../services/espectaculo-service/espectaculo-service';
 import { CommonModule } from '@angular/common';
 
 @Component({

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { RecuperarPasswordService } from '../../services/recuperar-password.service';
+import { RecuperarPasswordService } from '../../services/recuperar-password-service/recuperar-password.service';
 
 @Component({
     selector: 'app-recuperar-password',

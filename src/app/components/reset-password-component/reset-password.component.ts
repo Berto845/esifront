@@ -2,8 +2,8 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RecuperarPasswordService } from '../../services/recuperar-password.service';
-import { AuthCookieService } from '../../services/auth-cookie.service';
+import { RecuperarPasswordService } from '../../services/recuperar-password-service/recuperar-password.service';
+import { AuthCookieService } from '../../services/auth-cookie-service/auth-cookie.service';
 
 @Component({
     selector: 'app-reset-password',

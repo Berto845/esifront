@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { RegisterService } from '../../services/register-service';
-import { ValidatorService } from '../../services/validator.service';
+import { RegisterService } from '../../services/register-service/register-service';
+import { ValidatorService } from '../../services/validator-service/validator.service';
 
 @Component({
   selector: 'app-register-component',

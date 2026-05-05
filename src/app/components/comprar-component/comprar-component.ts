@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { loadStripe, Stripe, StripeElements, StripeCardElement } from '@stripe/stripe-js';
-import { ComprarService } from '../../services/comprar-service';
+import { ComprarService } from '../../services/comprar-service/comprar-service';
 
 @Component({
   selector: 'app-comprar-component',

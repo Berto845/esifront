@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { VerEntradasService, Entrada } from '../../services/ver-entradas-service';
-import { AuthCookieService } from '../../services/auth-cookie.service';
+import { VerEntradasService, Entrada } from '../../services/ver-entradas-service/ver-entradas-service';
+import { AuthCookieService } from '../../services/auth-cookie-service/auth-cookie.service';
 
 @Component({
   selector: 'app-ver-entradas-component',

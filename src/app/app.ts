@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, HostListener, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthCookieService } from './services/auth-cookie.service';
+import { AuthCookieService } from './services/auth-cookie-service/auth-cookie.service';
 
 @Component({
   selector: 'app-root',

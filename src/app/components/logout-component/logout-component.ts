@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { LogoutService } from '../../services/logout-service';
-import { AuthCookieService } from '../../services/auth-cookie.service';
+import { LogoutService } from '../../services/logout-service/logout-service';
+import { AuthCookieService } from '../../services/auth-cookie-service/auth-cookie.service';
 
 @Component({
   selector: 'app-logout-component',

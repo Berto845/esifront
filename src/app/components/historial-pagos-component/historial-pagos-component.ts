@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
-import { HistorialPagosService, PagoHistorial } from '../../services/historial-pagos-service';
-import { AuthCookieService } from '../../services/auth-cookie.service';
+import { HistorialPagosService, PagoHistorial } from '../../services/historial-pagos-service/historial-pagos-service';
+import { AuthCookieService } from '../../services/auth-cookie-service/auth-cookie.service';
 
 @Component({
   selector: 'app-historial-pagos-component',
