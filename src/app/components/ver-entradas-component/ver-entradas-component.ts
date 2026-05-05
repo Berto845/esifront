@@ -33,7 +33,8 @@ export class VerEntradasComponent implements OnInit {
     this.isLoading.set(true);
     this.error.set('');
 
-    this.verEntradasService.getEntradasUsuario(this.userId).subscribe({
+    const token = this.authCookieService.getToken() ?? undefined;
+    this.verEntradasService.getEntradasUsuario(this.userId, token).subscribe({
       next: (entradas) => {
         this.entradas.set(entradas);
         this.isLoading.set(false);

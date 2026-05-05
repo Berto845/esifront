@@ -35,7 +35,8 @@ export class HistorialPagosComponent implements OnInit {
     this.isLoading.set(true);
     this.error.set('');
 
-    this.historialPagosService.getPagosUsuario(this.userId).subscribe({
+    const token = this.authCookieService.getToken() ?? undefined;
+    this.historialPagosService.getPagosUsuario(this.userId, token).subscribe({
       next: (pagos) => {
         this.pagos.set(pagos);
         this.isLoading.set(false);

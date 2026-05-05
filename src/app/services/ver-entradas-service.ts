@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Entrada {
@@ -18,7 +18,11 @@ export class VerEntradasService {
 
   constructor(private http: HttpClient) {}
 
-  getEntradasUsuario(userId: number): Observable<Entrada[]> {
-    return this.http.get<Entrada[]>(`${this.apiUrl}/getMisEntradas?userId=${userId}`);
+  getEntradasUsuario(userId: number, token?: string): Observable<Entrada[]> {
+    let params = new HttpParams().set('userId', String(userId));
+    if (token) {
+      params = params.set('token', token);
+    }
+    return this.http.get<Entrada[]>(`${this.apiUrl}/getMisEntradas`, { params });
   }
 }

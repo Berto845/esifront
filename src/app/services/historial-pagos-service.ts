@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface PagoHistorial {
@@ -20,7 +20,11 @@ export class HistorialPagosService {
 
   constructor(private http: HttpClient) {}
 
-  getPagosUsuario(userId: number): Observable<PagoHistorial[]> {
-    return this.http.get<PagoHistorial[]>(`${this.apiUrl}/getMisPagos?userId=${userId}`);
+  getPagosUsuario(userId: number, token?: string): Observable<PagoHistorial[]> {
+    let params = new HttpParams().set('userId', String(userId));
+    if (token) {
+      params = params.set('token', token);
+    }
+    return this.http.get<PagoHistorial[]>(`${this.apiUrl}/getMisPagos?userId=${userId}`, { params });
   }
 }
