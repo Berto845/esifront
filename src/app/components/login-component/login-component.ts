@@ -14,6 +14,7 @@ import { ComprarService } from '../../services/comprar-service/comprar-service';
 export class LoginComponent {
   errorMessage = signal<string | null>(null);
   showPassword = signal(false);
+  banTimeRemaining = signal<number | null>(null);
   private failedAttempts = 0;
   private returnUrl: string = '/';
 
@@ -62,7 +63,7 @@ export class LoginComponent {
       },
       error: (err) => {
         console.error('Login failed', err);
-        this.handleFailedLogin();
+        this.handleFailedLogin(this.extractErrorMessage(err));
       }
     });
   }
@@ -71,13 +72,54 @@ export class LoginComponent {
     this.showPassword.set(!this.showPassword());
   }
 
-  private handleFailedLogin(): void {
+  private handleFailedLogin(serverMessage?: string | null): void {
+    if (serverMessage) {
+      this.errorMessage.set(serverMessage);
+
+      if (serverMessage.toLowerCase().includes('demasiados intentos')) {
+        const banTime = this.extractBanTime(serverMessage);
+        if (banTime !== null) {
+          this.banTimeRemaining.set(banTime);
+          const displayMessage = `⏱️ Cuenta bloqueada\n\nDemasiados intentos fallidos de inicio de sesión.\n\n⏳ Tiempo de espera: ${banTime} segundo${banTime !== 1 ? 's' : ''}\n\nPor favor, intenta más tarde.`;
+          window.alert(displayMessage);
+        } else {
+          window.alert(serverMessage);
+        }
+        return;
+      }
+    }
+
     this.failedAttempts += 1;
     this.errorMessage.set('Error en el inicio de sesión');
+  }
 
-    if (this.failedAttempts === 3) {
-      window.alert('Se han detectado varios intentos fallidos de inicio de sesión.');
-      this.failedAttempts = 0; // Reiniciar contador después de la alerta
+  private extractBanTime(message: string): number | null {
+    const match = message.match(/(\d+)\s+segundo/i);
+    return match ? parseInt(match[1], 10) : null;
+  }
+
+  private extractErrorMessage(err: unknown): string | null {
+    if (!err || typeof err !== 'object') {
+      return null;
     }
+
+    const error = err as { error?: unknown; message?: string };
+
+    if (typeof error.error === 'string') {
+      return error.error;
+    }
+
+    if (error.error && typeof error.error === 'object') {
+      const nestedError = error.error as { message?: string };
+      if (typeof nestedError.message === 'string') {
+        return nestedError.message;
+      }
+    }
+
+    if (typeof error.message === 'string') {
+      return error.message;
+    }
+
+    return null;
   }
 }

@@ -6,6 +6,11 @@
 			@if (errorMessage()) {
 				<div class="error-message" style="color: red; margin-bottom: 1rem;">
 					{{ errorMessage() }}
+					@if (banTimeRemaining()) {
+						<div style="font-weight: bold; margin-top: 0.5rem; font-size: 1.1em;">
+							⏳ Tiempo de espera: {{ banTimeRemaining() }} segundo{{ banTimeRemaining() !== 1 ? 's' : '' }}
+						</div>
+					}
 				</div>
 			}
 
