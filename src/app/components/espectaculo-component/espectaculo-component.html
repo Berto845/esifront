@@ -87,6 +87,55 @@
             <span class="item-subtitulo">{{ espectaculo.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
           </button>
 
+          <!-- Cola controls cuando requiereCola es true -->
+          <div class="cola-section" *ngIf="espectaculo.requiereCola">
+            <div class="cola-controls">
+              <button 
+                type="button" 
+                class="btn-join" 
+                *ngIf="!espectaculo._inQueue" 
+                (click)="joinQueue(espectaculo)"
+                [disabled]="espectaculo._joiningQueue">
+                {{ espectaculo._joiningQueue ? 'Apuntando...' : 'Apuntarse a la cola' }}
+              </button>
+              <button 
+                type="button" 
+                class="btn-leave" 
+                *ngIf="espectaculo._inQueue" 
+                (click)="leaveQueue(espectaculo)"
+                [disabled]="espectaculo._leavingQueue">
+                {{ espectaculo._leavingQueue ? 'Saliendo...' : 'Salir de la cola' }}
+              </button>
+            </div>
+            <div class="cola-status" *ngIf="espectaculo._inQueue && espectaculo.queue">
+              <div class="status-box" [class]="'estado-' + espectaculo.queue.estado?.toLowerCase()">
+                <div class="status-line">
+                  <strong>Estado:</strong>
+                  <span class="estado-badge">{{ espectaculo.queue.estado }}</span>
+                </div>
+                <div class="status-line" *ngIf="espectaculo.queue.posicion">
+                  <strong>Tu posición en la cola:</strong>
+                  <span class="posicion-badge">{{ espectaculo.queue.posicion }}</span>
+                </div>
+                <div class="status-line" *ngIf="espectaculo.queue.estado === 'ACTIVE' && espectaculo.queue.remainingSeconds !== undefined">
+                  <strong>Tiempo restante:</strong>
+                  <span class="countdown-badge" [class.urgent]="espectaculo.queue.remainingSeconds < 60">
+                    {{ espectaculo.queue.remainingSeconds | number:'2.0-0' }}s
+                  </span>
+                </div>
+                <div class="status-info" *ngIf="espectaculo.queue.estado === 'ACTIVE'">
+                  ✓ Puedes reservar entradas ahora
+                </div>
+                <div class="status-info" *ngIf="espectaculo.queue.estado === 'WAITING'">
+                  ⏳ Esperando tu turno...
+                </div>
+                <div class="status-info" *ngIf="espectaculo.queue.estado === 'EXPIRED'">
+                  ⛔ Tu turno ha expirado. Puedes volver a apuntarte.
+                </div>
+              </div>
+            </div>
+          </div>
+
           <section class="panel-entradas" *ngIf="espectaculo.mostrarEntradas">
             <div class="entradas-head">
               <h3>Entradas</h3>

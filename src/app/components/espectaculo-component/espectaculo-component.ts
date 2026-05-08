@@ -81,6 +81,7 @@ export class EspectaculoComponent implements OnInit {
 
             this.aplicarFiltrosLocales(escenariosFiltrados, artista, fecha);
             this.escenarios = escenariosFiltrados;
+            this.escenarios.forEach((esc: any) => this.hidratarEstadoCola(esc.espectaculos ?? []));
             this.cdr.detectChanges();
           });
         },
@@ -95,6 +96,7 @@ export class EspectaculoComponent implements OnInit {
             this.agruparEspectaculosPorEscenario(response ?? [], escenariosFiltrados);
             this.aplicarFiltrosLocales(escenariosFiltrados, artista, fecha);
             this.escenarios = escenariosFiltrados;
+            this.escenarios.forEach((esc: any) => this.hidratarEstadoCola(esc.espectaculos ?? []));
             this.cdr.detectChanges();
           });
         },
@@ -109,6 +111,7 @@ export class EspectaculoComponent implements OnInit {
             this.agruparEspectaculosPorEscenario(response ?? [], escenariosFiltrados);
             this.aplicarFiltrosLocales(escenariosFiltrados, artista, fecha);
             this.escenarios = escenariosFiltrados;
+            this.escenarios.forEach((esc: any) => this.hidratarEstadoCola(esc.espectaculos ?? []));
             this.cdr.detectChanges();
           });
         },
@@ -153,6 +156,106 @@ export class EspectaculoComponent implements OnInit {
     this.router.navigate(['/comprar']);
   }
 
+  // Cola de espera: join/leave + polling
+  joinQueue(espectaculo: any): void {
+    if (!espectaculo || !espectaculo.id) return;
+    // Bloquear si ya está en proceso
+    if (espectaculo._joiningQueue) return;
+    if (espectaculo._inQueue) return;
+
+    espectaculo._joiningQueue = true;
+    this.espectaculoService.joinQueue(espectaculo.id).subscribe({
+      next: (resp: any) => {
+        console.log('Respuesta de join:', resp);
+        espectaculo._inQueue = true;
+        espectaculo._joiningQueue = false;
+        espectaculo.queue = resp; // guardar la respuesta como estado actual
+        this.startQueuePolling(espectaculo);
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        espectaculo._joiningQueue = false;
+        console.error('ERROR apuntándose a la cola', err);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  leaveQueue(espectaculo: any): void {
+    if (!espectaculo || !espectaculo.id) return;
+    if (espectaculo._leavingQueue) return;
+
+    espectaculo._leavingQueue = true;
+    this.espectaculoService.leaveQueue(espectaculo.id).subscribe({
+      next: () => {
+        espectaculo._inQueue = false;
+        espectaculo._leavingQueue = false;
+        this.stopQueuePolling(espectaculo);
+        espectaculo.queue = undefined;
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        espectaculo._leavingQueue = false;
+        console.error('ERROR saliendo de la cola', err);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  startQueuePolling(espectaculo: any): void {
+    if (!espectaculo || !espectaculo.id) return;
+    // already polling
+    if (espectaculo._queueInterval) return;
+
+    const fetchStatus = () => {
+      this.espectaculoService.getQueueStatus(espectaculo.id).subscribe({
+        next: (resp: any) => {
+          espectaculo.queue = resp ?? {};
+          
+          // Calcular tiempo restante si hay expiración
+          if (espectaculo.queue.expiracion) {
+            const expirTime = new Date(espectaculo.queue.expiracion).getTime();
+            const nowTime = new Date().getTime();
+            const remainingMs = expirTime - nowTime;
+            espectaculo.queue.remainingSeconds = Math.max(0, Math.floor(remainingMs / 1000));
+            
+            // Si expiró completamente, mostrar
+            if (espectaculo.queue.remainingSeconds <= 0) {
+              espectaculo.queue.estado = 'EXPIRED';
+            }
+          }
+          
+          // if not joined anymore, stop polling
+          if (!espectaculo.queue || espectaculo.queue.estado === 'NOT_JOINED') {
+            espectaculo._inQueue = false;
+            this.stopQueuePolling(espectaculo);
+          } else {
+            espectaculo._inQueue = espectaculo.queue.estado !== 'NOT_JOINED';
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => {
+          console.error('ERROR obteniendo estado de cola', err);
+        }
+      });
+    };
+
+    // immediate fetch + interval
+    fetchStatus();
+    espectaculo._queueInterval = setInterval(fetchStatus, 5000);
+  }
+
+  stopQueuePolling(espectaculo: any): void {
+    try {
+      if (espectaculo && espectaculo._queueInterval) {
+        clearInterval(espectaculo._queueInterval);
+        espectaculo._queueInterval = null;
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
   getEscenarios() {
     this.espectaculoService.getEscenarios().subscribe({
       next: (response: any) => {
@@ -179,6 +282,7 @@ export class EspectaculoComponent implements OnInit {
       next: (response: any) => {
         this.ngZone.run(() => {
           escenario.espectaculos = [...response];
+          this.hidratarEstadoCola(escenario.espectaculos);
           escenario.mostrarEspectaculos = true;
           this.cdr.detectChanges();
         });
@@ -187,6 +291,36 @@ export class EspectaculoComponent implements OnInit {
         console.log("ERROR obteniendo espectáculos", error);
       }
     });
+  }
+
+  private hidratarEstadoCola(espectaculos: any[]): void {
+    if (!Array.isArray(espectaculos) || espectaculos.length === 0) {
+      return;
+    }
+
+    for (const espectaculo of espectaculos) {
+      if (!espectaculo?.requiereCola || !espectaculo?.id) {
+        continue;
+      }
+
+      this.espectaculoService.getQueueStatus(espectaculo.id).subscribe({
+        next: (resp: any) => {
+          this.ngZone.run(() => {
+            espectaculo.queue = resp ?? {};
+            espectaculo._inQueue = !!resp && resp.estado !== 'NOT_JOINED';
+
+            if (espectaculo._inQueue && !espectaculo._queueInterval) {
+              this.startQueuePolling(espectaculo);
+            }
+
+            this.cdr.detectChanges();
+          });
+        },
+        error: (err: any) => {
+          console.error('ERROR hidratando estado de cola', err);
+        }
+      });
+    }
   }
 
   getNumeroEntradas(espectaculo: any) {

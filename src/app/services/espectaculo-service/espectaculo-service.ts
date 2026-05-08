@@ -57,4 +57,27 @@ export class EspectaculoService {
     );
   }
 
+  joinQueue(espectaculoId: number) {
+    const token = this.authCookieService.getToken();
+    return this.http.post(
+      `http://localhost:8080/cola/join?espectaculoId=${espectaculoId}&token=${encodeURIComponent(token ?? '')}`,
+      {}
+    );
+  }
+
+  leaveQueue(espectaculoId: number) {
+    const token = this.authCookieService.getToken();
+    return this.http.post(
+      `http://localhost:8080/cola/leave?espectaculoId=${espectaculoId}&token=${encodeURIComponent(token ?? '')}`,
+      {}
+    );
+  }
+
+  getQueueStatus(espectaculoId: number) {
+    const token = this.authCookieService.getToken();
+    return this.http.get(
+      `http://localhost:8080/cola/status?espectaculoId=${espectaculoId}&token=${encodeURIComponent(token ?? '')}`
+    );
+  }
+
 }

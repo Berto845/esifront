@@ -363,6 +363,172 @@
 	filter: brightness(0.92);
 }
 
+/* === COLA DE ESPERA === */
+.cola-section {
+	margin-top: 0.7rem;
+	padding: 0.75rem;
+	background: #f0f9ff;
+	border: 1px solid #0ea5e9;
+	border-radius: 0.65rem;
+}
+
+.cola-controls {
+	display: flex;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+
+.btn-join,
+.btn-leave {
+	flex: 1;
+	padding: 0.6rem 1rem;
+	border: none;
+	border-radius: 0.5rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.2s ease;
+	font-size: 0.95rem;
+}
+
+.btn-join {
+	background: #10b981;
+	color: #ffffff;
+}
+
+.btn-join:hover:not(:disabled) {
+	background: #059669;
+	transform: translateY(-1px);
+}
+
+.btn-join:disabled {
+	background: #d1d5db;
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.btn-leave {
+	background: #ef4444;
+	color: #ffffff;
+}
+
+.btn-leave:hover:not(:disabled) {
+	background: #dc2626;
+	transform: translateY(-1px);
+}
+
+.btn-leave:disabled {
+	background: #d1d5db;
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.cola-status {
+	margin-top: 0.75rem;
+}
+
+.status-box {
+	background: #ffffff;
+	border: 2px solid #0ea5e9;
+	border-radius: 0.65rem;
+	padding: 0.75rem;
+	font-size: 0.95rem;
+}
+
+.status-box.estado-waiting {
+	border-color: #f59e0b;
+	background: #fef3c7;
+}
+
+.status-box.estado-active {
+	border-color: #10b981;
+	background: #d1fae5;
+	box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.status-box.estado-expired {
+	border-color: #ef4444;
+	background: #fee2e2;
+}
+
+.status-box.estado-not_joined {
+	border-color: #9ca3af;
+	background: #f3f4f6;
+}
+
+.status-line {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin: 0.4rem 0;
+	font-size: 0.9rem;
+}
+
+.status-line strong {
+	color: #1f2937;
+	font-weight: 600;
+}
+
+.status-line:first-child {
+	margin-top: 0;
+}
+
+.estado-badge {
+	display: inline-block;
+	padding: 0.3rem 0.6rem;
+	background: rgba(0, 0, 0, 0.1);
+	border-radius: 0.3rem;
+	font-weight: 600;
+	font-size: 0.85rem;
+}
+
+.posicion-badge {
+	display: inline-block;
+	min-width: 2.5rem;
+	text-align: center;
+	padding: 0.3rem 0.6rem;
+	background: #0ea5e9;
+	color: #ffffff;
+	border-radius: 0.3rem;
+	font-weight: 700;
+	font-size: 1rem;
+}
+
+.countdown-badge {
+	display: inline-block;
+	padding: 0.3rem 0.8rem;
+	background: #10b981;
+	color: #ffffff;
+	border-radius: 0.3rem;
+	font-weight: 700;
+	font-size: 0.95rem;
+	font-family: 'Courier New', monospace;
+	min-width: 3.5rem;
+	text-align: center;
+}
+
+.countdown-badge.urgent {
+	background: #ef4444;
+	animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+	0%, 100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.7;
+	}
+}
+
+.status-info {
+	margin-top: 0.6rem;
+	padding: 0.5rem 0.6rem;
+	background: rgba(0, 0, 0, 0.05);
+	border-radius: 0.4rem;
+	font-weight: 500;
+	text-align: center;
+}
+
 @media (max-width: 768px) {
 	.espectaculos-view {
 		padding: 1rem;
@@ -371,5 +537,14 @@
 	.cabecera {
 		flex-direction: column;
 		align-items: flex-start;
+	}
+
+	.cola-controls {
+		flex-direction: column;
+	}
+
+	.btn-join,
+	.btn-leave {
+		width: 100%;
 	}
 }
