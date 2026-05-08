@@ -166,10 +166,10 @@
                 class="entrada-card"
                 *ngFor="let entrada of zonaActiva.entradas"
                 [class.libre]="espectaculo.mostrarEntradasLibres && isEntradaLibre(espectaculo, entrada)"
-                [class.no-libre]="espectaculo.entradasLibres && !isEntradaLibre(espectaculo, entrada)"
+                [class.no-libre]="espectaculo.entradasLibres && !isEntradaLibre(espectaculo, entrada) && !isEntradaSeleccionada(espectaculo, entrada)"
                 [class.seleccionada]="isEntradaSeleccionada(espectaculo, entrada)"
                 [attr.data-tooltip]="getTooltipEntrada(entrada)"
-                (click)="isEntradaLibre(espectaculo, entrada) && toggleEntradaSeleccionada(espectaculo, entrada)"
+                (click)="(isEntradaLibre(espectaculo, entrada) || isEntradaSeleccionada(espectaculo, entrada)) && toggleEntradaSeleccionada(espectaculo, entrada)"
               >
                 <p class="entrada-id"><strong>ID:</strong> {{ entrada.id }}</p>
               </article>

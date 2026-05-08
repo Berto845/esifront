@@ -80,4 +80,14 @@ export class EspectaculoService {
     );
   }
 
+  getEntradasReservadas() {
+    const token = this.authCookieService.getToken();
+    if (!token) {
+      return this.http.get<number[]>(`http://localhost:8080/reservas/mis-entradas?token=`);
+    }
+    return this.http.get<number[]>(
+      `http://localhost:8080/reservas/mis-entradas?token=${encodeURIComponent(token)}`
+    );
+  }
+
 }

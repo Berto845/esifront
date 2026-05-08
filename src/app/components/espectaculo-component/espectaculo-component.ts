@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 export class EspectaculoComponent implements OnInit {
   escenarios: any[] = [];
   private entradasConOperacionPendiente = new Set<number>();
+  private entradasReservadasDelBackend = new Set<number>();
 
   // Filtros
   readonly filtroArtista = signal('');
@@ -30,6 +31,7 @@ export class EspectaculoComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarEscenariosParaFiltro();
+    this.cargarEntradasReservadas();
   }
 
   cargarEscenariosParaFiltro(): void {
@@ -39,6 +41,20 @@ export class EspectaculoComponent implements OnInit {
       },
       error: (error) => {
         console.error('ERROR cargando escenarios', error);
+      }
+    });
+  }
+
+  cargarEntradasReservadas(): void {
+    this.espectaculoService.getEntradasReservadas().subscribe({
+      next: (entradasReservadas: number[]) => {
+        // Guardar las entradas reservadas para usarlas cuando se carguen los espectáculos
+        this.entradasReservadasDelBackend = new Set(entradasReservadas);
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('ERROR cargando entradas reservadas', error);
+        this.entradasReservadasDelBackend = new Set();
       }
     });
   }
@@ -260,7 +276,13 @@ export class EspectaculoComponent implements OnInit {
     this.espectaculoService.getEscenarios().subscribe({
       next: (response: any) => {
         this.ngZone.run(() => {
-          this.escenarios = [...response];
+          this.escenarios = response.map((escenario: any) => ({
+            ...escenario,
+            espectaculos: escenario.espectaculos?.map((e: any) => ({
+              ...e,
+              entradasSeleccionadas: new Set<number>()
+            }))
+          }));
           this.cdr.detectChanges();
         });
       },
@@ -282,7 +304,7 @@ export class EspectaculoComponent implements OnInit {
       next: (response: any) => {
         this.ngZone.run(() => {
           escenario.espectaculos = [...response];
-          this.hidratarEstadoCola(escenario.espectaculos);
+          this.hidratarEstadoEspectaculos(escenario.espectaculos);
           escenario.mostrarEspectaculos = true;
           this.cdr.detectChanges();
         });
@@ -293,12 +315,15 @@ export class EspectaculoComponent implements OnInit {
     });
   }
 
-  private hidratarEstadoCola(espectaculos: any[]): void {
+  private hidratarEstadoEspectaculos(espectaculos: any[]): void {
     if (!Array.isArray(espectaculos) || espectaculos.length === 0) {
       return;
     }
 
     for (const espectaculo of espectaculos) {
+      // Inicializar entradasSeleccionadas (se rellenará cuando se carguen las entradas)
+      espectaculo.entradasSeleccionadas = new Set<number>();
+      
       if (!espectaculo?.requiereCola || !espectaculo?.id) {
         continue;
       }
@@ -321,6 +346,10 @@ export class EspectaculoComponent implements OnInit {
         }
       });
     }
+  }
+
+  private hidratarEstadoCola(espectaculos: any[]): void {
+    this.hidratarEstadoEspectaculos(espectaculos);
   }
 
   getNumeroEntradas(espectaculo: any) {
@@ -351,6 +380,14 @@ export class EspectaculoComponent implements OnInit {
           espectaculo.zonasEntradas = this.agruparEntradasPorZona(espectaculo.entradas);
           espectaculo.zonaActiva = espectaculo.zonasEntradas.length > 0 ? espectaculo.zonasEntradas[0].clave : null;
           espectaculo.mostrarEntradas = true;
+          
+          // Inicializar entradasSeleccionadas con las entradas reservadas del backend
+          espectaculo.entradasSeleccionadas = new Set(
+            espectaculo.entradas
+              .map((entrada: any) => this.parseEntradaId(entrada.id))
+              .filter((id: number | null) => id !== null && this.entradasReservadasDelBackend.has(id))
+          );
+          
           this.espectaculoService.getEntradasLibres(espectaculo).subscribe({
             next: (entradasLibres: any) => {
               this.ngZone.run(() => {
@@ -402,6 +439,20 @@ export class EspectaculoComponent implements OnInit {
     return `Precio: ${precio}`;
   }
 
+  private refrescarEntradasLibres(espectaculo: any): void {
+    this.espectaculoService.getEntradasLibres(espectaculo).subscribe({
+      next: (response: any) => {
+        this.ngZone.run(() => {
+          espectaculo.entradasLibres = [...response];
+          this.cdr.detectChanges();
+        });
+      },
+      error: (error: any) => {
+        console.log('ERROR refrescando entradas libres', error);
+      }
+    });
+  }
+
   //TODO que las entradas VENDIDAS se muestren en ROJO
   toggleEntradaSeleccionada(espectaculo: any, entrada: any): void {
     const entradaId = this.parseEntradaId(entrada?.id);
@@ -421,6 +472,7 @@ export class EspectaculoComponent implements OnInit {
       this.espectaculoService.desreservarEntrada(entradaId).subscribe({
         next: () => {
           this.entradasConOperacionPendiente.delete(entradaId);
+          this.refrescarEntradasLibres(espectaculo);
           this.cdr.detectChanges();
         },
         error: (error: any) => {
@@ -438,6 +490,7 @@ export class EspectaculoComponent implements OnInit {
       this.espectaculoService.reservarEntrada(entradaId).subscribe({
         next: () => {
           this.entradasConOperacionPendiente.delete(entradaId);
+          this.refrescarEntradasLibres(espectaculo);
           this.cdr.detectChanges();
         },
         error: (error: any) => {

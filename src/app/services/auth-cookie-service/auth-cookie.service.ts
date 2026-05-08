@@ -16,6 +16,7 @@ export class AuthCookieService {
   private readonly TOKEN_KEY = 'auth_token';
   private readonly USER_ID_KEY = 'user_id';
   private readonly EMAIL_KEY = 'user_email';
+  private readonly ANONYMOUS_TOKEN_KEY = 'anon_token';
   private readonly COOKIE_EXPIRY_DAYS = 7;
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
@@ -33,6 +34,27 @@ export class AuthCookieService {
     this.setCookie(this.USER_ID_KEY, session.userId.toString(), this.COOKIE_EXPIRY_DAYS);
     this.setCookie(this.EMAIL_KEY, session.email, this.COOKIE_EXPIRY_DAYS);
     this.isAuthenticatedSignal.set(true);
+  }
+
+  async migrateAnonymousReservations(): Promise<void> {
+    if (!this.isBrowser) return;
+    const anonymousToken = this.getAnonymousToken();
+    const authToken = this.getCookie(this.TOKEN_KEY);
+    
+    if (anonymousToken && authToken) {
+      try {
+        await firstValueFrom(
+          this.http.put<void>(
+            `http://localhost:8080/reservas/migrar?tokenAnonimo=${encodeURIComponent(anonymousToken)}&tokenAutenticado=${encodeURIComponent(authToken)}`,
+            {}
+          )
+        );
+        console.log('Reservas anónimas migradas exitosamente');
+        this.clearAnonymousToken();
+      } catch (error) {
+        console.error('Error migrando reservas anónimas', error);
+      }
+    }
   }
 
   getUserSession(): UserSession | null {
@@ -69,7 +91,38 @@ export class AuthCookieService {
 
   getToken(): string | null {
     if (!this.isBrowser) return null;
-    return this.getCookie(this.TOKEN_KEY);
+    // Si está autenticado, devolver token de usuario
+    const authToken = this.getCookie(this.TOKEN_KEY);
+    if (authToken) {
+      return authToken;
+    }
+    // Si no, devolver o crear token anónimo
+    let anonToken = this.getCookie(this.ANONYMOUS_TOKEN_KEY);
+    if (!anonToken) {
+      anonToken = `anon_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      this.setCookie(this.ANONYMOUS_TOKEN_KEY, anonToken, this.COOKIE_EXPIRY_DAYS);
+    }
+    return anonToken;
+  }
+
+  private getOrCreateAnonymousToken(): string {
+    if (!this.isBrowser) return '';
+    let anonToken = this.getCookie(this.ANONYMOUS_TOKEN_KEY);
+    if (!anonToken) {
+      anonToken = `anon_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      this.setCookie(this.ANONYMOUS_TOKEN_KEY, anonToken, this.COOKIE_EXPIRY_DAYS);
+    }
+    return anonToken;
+  }
+
+  getAnonymousToken(): string | null {
+    if (!this.isBrowser) return null;
+    return this.getCookie(this.ANONYMOUS_TOKEN_KEY);
+  }
+
+  clearAnonymousToken(): void {
+    if (!this.isBrowser) return;
+    this.deleteCookie(this.ANONYMOUS_TOKEN_KEY);
   }
 
   getUserId(): number | null {

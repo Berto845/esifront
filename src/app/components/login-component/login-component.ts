@@ -41,7 +41,7 @@ export class LoginComponent {
     }
 
     this.loginService.login(email, password).subscribe({
-      next: (response) => {
+      next: async (response) => {
         // Validar que tenemos los datos necesarios
         if (!response || !response.token || !response.userId) {
           this.handleFailedLogin();
@@ -54,6 +54,14 @@ export class LoginComponent {
           userId: response.userId,
           email: response.email,
         });
+
+        // Migrar las reservas anónimas al token autenticado
+        try {
+          await this.authCookieService.migrateAnonymousReservations();
+        } catch (error) {
+          console.error('Error durante la migración de reservas', error);
+          // Continuar aunque falle la migración
+        }
 
         this.failedAttempts = 0;
         this.errorMessage.set(null);
