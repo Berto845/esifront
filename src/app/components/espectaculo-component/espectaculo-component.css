@@ -32,6 +32,8 @@
 
 .filtros-container {
 	width: 100%;
+	box-sizing: border-box;
+	max-width: 100%;
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 	gap: 1rem;
@@ -40,6 +42,7 @@
 	background: #f9fafb;
 	border-radius: 0.8rem;
 	border: 1px solid #e5e7eb;
+	overflow-x: hidden;
 }
 
 .filtro-group {
